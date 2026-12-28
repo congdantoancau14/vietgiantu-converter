@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v4.2 - Full Fix & All Samples)</title>
+    <title>CQN ⇔ VGT Âm Vị Converter (v4.3 - Reverse Engine Fix)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .tone-char { color: #94a3b8; font-weight: 700; }
@@ -42,10 +42,10 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
                     Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.2</span>
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.3</span>
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Sửa dấu <code class="bg-slate-200 px-1 rounded">oai/uoi</code> • Vần <code class="bg-slate-200 px-1 rounded">ương</code> không thanh • <code class="bg-slate-200 px-1 rounded">twied/twis/yiing/qeer</code> • <code class="bg-slate-200 px-1 rounded">Menu → mận</code> (cảnh báo mơ hồ) • Nạp full mẫu v1.0 → v4.2
+                    Sửa <code class="bg-slate-200 px-1 rounded">twied/twis/yiing/qeer/twih</code> • Cảnh báo vần <code class="bg-slate-200 px-1 rounded">ây/ê</code> • Quy tắc <code class="bg-slate-200 px-1 rounded">aei → ay</code> • Ưu tiên <code class="bg-slate-200 px-1 rounded">cu-</code> &amp; đặc biệt <code class="bg-slate-200 px-1 rounded">kwec → quốc</code>
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@
                 <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
             </div>
             <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.2)</button>
+                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.3)</button>
                 <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium transition">Xóa</button>
                 <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Sao chép kết quả</button>
             </div>
@@ -136,10 +136,10 @@
                 </div>
             </div>
             <div id="tab-extra" class="hidden text-sm text-slate-600 space-y-2">
-                <p>• <strong>Đặt dấu thanh tiếng Việt (v4.2):</strong> Với tổ hợp 3 nguyên âm có âm đệm <code>o/u</code> như <code>oai</code>, <code>oay</code>, dấu thanh đặt ở <strong>nguyên âm giữa (<code>a</code>)</strong>: <code>ngoài</code>, <code>ngoại</code> (tránh đặt sai thành <code>ngòai</code>, <code>ngọai</code>).</p>
-                <p>• <strong>Phân tách <code>iang</code> không thanh điệu (v4.2):</strong> Không cho phép chữ <code>g</code> cuối của <code>ng</code> bị nuốt bởi bộ bắt phụ âm tắc (<code>stopMatch</code>). Do đó <code>fiang → phương</code>, <code>tiang → tương</code>, <code>fiange → phường</code>, <code>tiangu → tượng</code>.</p>
-                <p>• <strong>Hậu tố &amp; ngoại lệ khóa cứng:</strong> <code>tuyệt ↔ twied</code>, <code>túy ↔ twis</code>, <code>nhưng ↔ yiing</code>, <code>thẻ ↔ qeer</code>, <code>xung ↔ chung</code>, <code>công năng ↔ koung naeng</code>, <code>Menu ↔ mận</code> (cảnh báo mơ hồ để click hồi phục khi cần).</p>
-                <p>• <strong>Bộ lọc v3.1:</strong> Tách dấu câu rời khỏi từ trước khi highlight xanh; nhận diện từ tiếng Anh / lập trình (<code>Compose</code>, <code>Apple</code>, <code>Data</code>, <code>node</code>, <code>source</code>, <code>code</code>, <code>boilerplate</code>, <code>else</code>, <code>reactive</code>, <code>type</code>, <code>@Composable</code>...).</p>
+                <p>• <strong>Vần ây / ê (v4.3):</strong> Các từ có vần <code>ây</code> (như <code>đây</code>, <code>mây</code>) khi chuyển sang VGT gộp vào <code>ê/ei</code> nên dịch ngược luôn bật <strong>cảnh báo từ mơ hồ</strong>.</p>
+                <p>• <strong>Quy tắc <code>aei → ay</code> (v4.3):</strong> Khi dịch ngược VGT → CQN, <code>aei</code> chuyển thành <code>ay</code> (VD: <code>waih → ngày</code> khi đi với <code>qanga</code>, hoặc giữ <code>ngài</code> theo ngữ cảnh).</p>
+                <p>• <strong>Ưu tiên <code>cu-</code> &amp; trường hợp <code>quốc</code> (v4.3):</strong> Dịch ngược ưu tiên <code>cu-</code> (<code>kuoc → cuốc</code>, <code>kuois → cuối</code>, <code>kuona → cuốn</code>); ngoại lệ <code>quốc</code> ánh xạ <code>quốc → quấc (kwec) → quốc</code>.</p>
+                <p>• <strong>Khóa cứng âm khó:</strong> <code>twied → tuyệt</code>, <code>twis → túy</code>, <code>yiing → nhưng</code>, <code>qeer → thẻ</code>, <code>twih → tùy</code>, <code>qeet → thét</code>, <code>twiet → tuyết</code>, <code>reai → rơi</code>.</p>
             </div>
         </section>
 
@@ -189,12 +189,20 @@
             'u': 'u', 'ư': 'ii'
         };
 
-        const CQN_PHRASE_TO_VGT = { 'công năng': 'koung naeng', 'tuyệt': 'twied' };
-        const VGT_PHRASE_TO_CQN = { 'koung naeng': 'công năng', 'twied': 'tuyệt', 'wied': 'tuyệt' };
+        const CQN_PHRASE_TO_VGT = {
+            'công năng': 'koung naeng',
+            'tuyệt': 'twied',
+            'quốc': 'kwec'
+        };
+        const VGT_PHRASE_TO_CQN = {
+            'koung naeng': 'công năng',
+            'twied': 'tuyệt',
+            'wied': 'tuyệt',
+            'kwec': 'quốc'
+        };
 
         const VIET_CHARS_REGEX = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;
 
-        // Bộ lọc từ điển thuật ngữ & tiếng Anh (giữ Menu ra ngoài để dịch ngược thành 'mận' + cảnh báo mơ hồ)
         const ENGLISH_STRICT_SET = new Set([
             'if', 'else', 'for', 'while', 'return', 'var', 'let', 'const', 'class', 'struct',
             'code', 'node', 'data', 'state', 'view', 'views', 'tool', 'tools', 'file', 'files',
@@ -213,18 +221,21 @@
             'two', 'ten', 'man', 'men', 'pan', 'pin', 'ban', 'can', 'tin', 'tan',
             'con', 'son', 'lon', 'bin', 'bit', 'hit', 'sit', 'lit', 'log', 'tag',
             'bug', 'run', 'sum', 'min', 'max', 'top', 'bot', 'hot', 'lot', 'not',
-            'node', 'data', 'code'
+            'node', 'data', 'code', 'dei', 'mei', 'kei', 'zei'
         ]);
 
         const VGT_TO_CQN_EXCEPTIONS = {
             'pong': 'trong', 'pang': 'trang', 'xoung': 'không', 'twih': 'tùy',
-            'twied': 'tuyệt', 'wied': 'tuyệt', 'koung': 'công', 'naeng': 'năng',
-            'yiing': 'nhưng', 'qeer': 'thẻ', 'qoung': 'thông', 'pung': 'trung',
-            'twis': 'túy', 'deir': 'đẩy', 'ieus': 'yếu', 'iei': 'yếu',
+            'twied': 'tuyệt', 'wied': 'tuyệt', 'twis': 'túy',
+            'yiing': 'nhưng', 'qeer': 'thẻ', 'qeet': 'thét', 'twiet': 'tuyết', 'reai': 'rơi',
+            'koung': 'công', 'naeng': 'năng',
+            'qoung': 'thông', 'pung': 'trung', 'deir': 'đẩy', 'ieus': 'yếu', 'iei': 'yếu',
             'kei': 'cây', 'zei': 'dây', 'qai': 'thay', 'ngai': 'ngay', 'wai': 'ngay',
             'chung': 'xung', 'dei': 'đê', 'menu': 'mận',
             'wuaih': 'ngoài', 'wuaiv': 'ngoại',
-            'fiang': 'phương', 'fiange': 'phường', 'tiang': 'tương', 'tiangu': 'tượng'
+            'fiang': 'phương', 'fiange': 'phường', 'tiang': 'tương', 'tiangu': 'tượng',
+            'kwec': 'quốc', 'kuoc': 'cuốc', 'kuouc': 'quốc', 'kuois': 'cuối', 'kuona': 'cuốn',
+            'qanga': 'tháng', 'waih': 'ngày', 'peaih': 'trời', 'pee': 'tre'
         };
 
         function escapeHtml(text) {
@@ -246,7 +257,6 @@
             return { base: base.normalize('NFC'), tone };
         }
 
-        // Sửa lỗi đặt dấu thanh (v4.2): oai/oay/uay -> đặt dấu lên nguyên âm giữa (a)
         function applyToneToCQN(vowelPart, tone) {
             if (!tone) return vowelPart;
             const toneMarkChar = Object.keys(TONE_MARKS).find(k => TONE_MARKS[k] === tone);
@@ -261,13 +271,9 @@
             if (targetIdx === -1) {
                 const vowels = [...vowelPart].map((c, i) => 'aeiouy'.includes(c.toLowerCase()) ? i : -1).filter(i => i !== -1);
                 if (vowels.length === 0) return vowelPart;
-                if (vowels.length === 1) {
-                    targetIdx = vowels[0];
-                } else if (vowels.length === 2) {
-                    targetIdx = /^(oa|oe|uy)$/i.test(vLower) ? vowels[1] : vowels[0];
-                } else {
-                    targetIdx = vowels[1]; // 3 nguyên âm (VD: oai -> a, uây -> â)
-                }
+                if (vowels.length === 1) targetIdx = vowels[0];
+                else if (vowels.length === 2) targetIdx = /^(oa|oe|uy)$/i.test(vLower) ? vowels[1] : vowels[0];
+                else targetIdx = vowels[1];
             }
             const chars = [...vowelPart];
             chars[targetIdx] = (chars[targetIdx] + toneMarkChar).normalize('NFC');
@@ -302,6 +308,11 @@
             }
             const isCap = rawWord[0] === rawWord[0].toUpperCase() && rawWord[0] !== rawWord[0].toLowerCase();
             const lower = rawWord.toLowerCase();
+
+            // Trường hợp đặc biệt: quốc -> quấc (kwec)
+            if (lower === 'quốc') {
+                return { text: applyCase('kwec', isCap), body: applyCase('kwec', isCap), toneChar: '', ignored: false, ambiguous: false };
+            }
             if (lower === 'tuyệt') {
                 const body = applyCase('twie', isCap);
                 return { text: body + 'd', body, toneChar: 'd', ignored: false, ambiguous: false };
@@ -350,13 +361,14 @@
 
             const body = applyCase(vgtOnset + vgtVowel + vgtCoda, isCap);
             const fullText = body + toneChar;
-            return { text: fullText, body, toneChar, ignored: false, ambiguous: AMBIGUOUS_VGT_WORDS.has(fullText.toLowerCase()) };
+            const hasAy = /ây/i.test(lower);
+            return { text: fullText, body, toneChar, ignored: false, ambiguous: hasAy || AMBIGUOUS_VGT_WORDS.has(fullText.toLowerCase()) };
         }
 
         const VGT_ONSETS = ['pp', 'ch', 'k', 'c', 'z', 'd', 'j', 'x', 'w', 'y', 'f', 'q', 'p', 'b', 'g', 'h', 'l', 'm', 'n', 'r', 's', 't', 'v'];
         const VGT_VOWELS_MAP = {
             'iau': 'ươu', 'iai': 'ươi', 'uoi': 'uôi', 'ieu': 'iêu',
-            'wie': 'uyê', 'wia': 'uya', 'uae': 'oă', 'uee': 'oe', 'uei': 'uê', 'uea': 'uơ',
+            'wie': 'uyê', 'wia': 'uya', 'uae': 'oă', 'aei': 'ay', 'uee': 'oe', 'uei': 'uê', 'uea': 'uơ',
             'ae': 'ă', 'ee': 'e', 'ei': 'ê', 'ou': 'ô', 'ea': 'ơ', 'ii': 'ư',
             'ie': 'iê', 'uo': 'uô', 'ia': 'ươ', 'ua': 'oa', 'ue': 'uâ', 'wi': 'uy',
             'a': 'a', 'e': 'â', 'i': 'i', 'o': 'o', 'u': 'u'
@@ -405,8 +417,6 @@
             const stopMatch = rest.match(/^(.*?)([kjcgpbtd])$/);
             const openToneMatch = rest.match(/^(.*?)([hsrxv])$/);
 
-            // ƯU TIÊN 1: Phụ âm vang + dấu thanh (VD: fiange -> fiang + e)
-            // ƯU TIÊN 2: Phụ âm vang KHÔNG dấu thanh (VD: fiang -> fia + ng, TRÁNH bị stopMatch cắt chữ 'g')
             if (consToneMatch && consToneMatch[1].length > 0) {
                 vowelPart = consToneMatch[1]; coda = consToneMatch[2]; tone = TONE_CONSONANT.indexOf(consToneMatch[3]);
             } else if (consPlainMatch && consPlainMatch[1].length > 0) {
@@ -431,7 +441,8 @@
             if (onset === 'k' && vowelPart.startsWith('u') && vowelPart.length > 1) {
                 const afterU = vowelPart.slice(1);
                 if (!(afterU === 'o' && coda === '') && /^[aeiou]/.test(afterU)) {
-                    cqnOnset = 'qu'; vowelPart = afterU; isQu = true;
+                    // Ưu tiên dịch về 'cu-' thay vì 'qu-' khi dịch ngược
+                    cqnOnset = 'cu'; vowelPart = afterU; isQu = true;
                 }
             }
 
@@ -465,7 +476,8 @@
 
             cqnVowel = applyToneToCQN(cqnVowel, tone);
             const plain = applyCase(cqnOnset + cqnVowel + coda, isCap);
-            return { text: plain, body: plain, toneChar: '', ignored: false, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
+            const isAmbig = AMBIGUOUS_VGT_WORDS.has(lower) || /ê/i.test(cqnVowel);
+            return { text: plain, body: plain, toneChar: '', ignored: false, ambiguous: isAmbig };
         }
 
         let isCQNtoVGT = true;
@@ -629,7 +641,7 @@
             processText(true);
         });
 
-        // Nạp tất cả mẫu từ v1.0 đến v4.2
+        // Nạp tất cả mẫu từ v1.0 đến v4.3
         sampleBtn.addEventListener('click', () => {
             isCQNtoVGT = true;
             srcLabel.textContent = 'Chữ Quốc Ngữ (CQN)';
@@ -645,9 +657,10 @@
                 '=== MẪU v3.0 (XAML / Compose / SwiftUI & Từ giữ nguyên) ===',
                 'XAML (WPF / .NET MAUI), Jetpack Compose (Android / Kotlin Multiplatform), và SwiftUI (Apple) đều hướng tới UI khai báo. Điểm yếu: Nếu không kỷ luật tách state/holder, logic UI dễ rò vào hàm @Composable hoặc View. Điểm mạnh: Ít boilerplate hơn cho UI động, type-safe ngay từ lúc gõ, refactor/tìm kiếm/chia component tự nhiên như code thường (Data, node, source, else, reactive).',
                 '',
-                '=== MẪU v4.0 - v4.2 (Các ca đặc biệt cần kiểm thử) ===',
+                '=== MẪU v4.0 - v4.3 (Các ca đặc biệt cần kiểm thử) ===',
                 'ngoài, ngoại, tuyệt đối, đê / đây, đẩy bật Menu nhanh, túy, xung đột vần, nhưng, thẻ, công năng tuyệt vời.',
-                'phương pháp, phường, tương đối, tượng.'
+                'phương pháp, phường, tương đối, tượng.',
+                'tùy tiện, thẻ tre, tiếng thét, tuyết rơi, tháng ngày, cuốc, quốc, cuối, cuốn mây trời đi.'
             ].join('\n');
             processText(true);
         });
