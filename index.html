@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v4.5)</title>
+    <title>CQN ⇔ VGT Âm Vị Converter (v4.6)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .tone-char { color: #94a3b8; font-weight: 700; }
@@ -42,7 +42,7 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
                     Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.5</span>
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.6</span>
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
                     Chuyển đổi hai chiều giữa Chữ Quốc Ngữ và Việt Giản Tự, hỗ trợ giữ nguyên thuật ngữ, cảnh báo từ mơ hồ và hồi phục nhanh.
@@ -74,7 +74,7 @@
                 <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
             </div>
             <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.5)</button>
+                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.6)</button>
                 <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium transition">Xóa</button>
                 <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Sao chép kết quả</button>
             </div>
@@ -140,7 +140,7 @@
                 <p>• <strong>Khóa cứng nhóm âm khó &amp; cụm mẫu:</strong> Áp dụng trước bộ phân tách âm tiết cho <code>twied → tuyệt</code>, <code>twis → túy</code>, <code>yiing → nhưng</code>, <code>qeer → thẻ</code>, <code>twih → tùy</code>, <code>qeet → thét</code>, <code>twiet → tuyết</code>, <code>reai → rơi</code>, <code>qanga → tháng</code>, <code>waih → ngày</code>, <code>kuani → quản</code>, <code>aec → ắc</code>, <code>koung naeng → công năng</code>, <code>kwec → quốc</code>.</p>
                 <p>• <strong>Vần ây / ê &amp; quy tắc <code>aei → ay</code>:</strong> Vần <code>ây</code> gộp vào <code>ê/ei</code> nên dịch ngược luôn bật cảnh báo từ mơ hồ; <code>aei</code> ánh xạ về <code>ay</code>.</p>
                 <p>• <strong>Đặt dấu nguyên âm đôi <code>ui</code>:</strong> Với <code>cúi</code>, <code>túi</code>, dấu sắc đặt đúng ở <code>u</code> (tránh lệch thành <code>cuí</code>).</p>
-                <p>• <strong>Chuyển đổi <code>i/iê → y/yê</code> khi đứng đầu âm tiết (v4.5):</strong> Không có phụ âm đầu thì <code>i → y</code>, <code>iê → yê</code>, <code>iêu → yêu</code> (<code>ien → yên</code>, <code>ieu → yêu</code>, <code>i teis → y tế</code>).</p>
+                <p>• <strong>Chuyển đổi <code>i/iê → y/yê</code> &amp; quy tắc phụ âm cuối (v4.6):</strong> Khi không có phụ âm đầu, nếu theo sau <code>i</code> có phụ âm cuối (<code>it → ít</code>, <code>in → in</code>) thì ưu tiên <code>i</code>; âm tiết mở/<code>iê</code> thì <code>is → ý</code>, <code>ien → yên</code>, <code>ieu → yêu</code>.</p>
             </div>
         </section>
 
@@ -240,7 +240,7 @@
             'kuani': 'quản', 'aec': 'ắc', 'kui': 'quy',
             'qanga': 'tháng', 'waih': 'ngày', 'peaih': 'trời', 'pee': 'tre',
             'kuar': 'quả', 'hua': 'hoa', 'quis': 'thúi', 'qwis': 'thuý', 'tuis': 'túi',
-            'ien': 'yên', 'ieu': 'yêu', 'i': 'y'
+            'ien': 'yên', 'ieu': 'yêu'
         };
 
         function escapeHtml(text) {
@@ -486,8 +486,10 @@
             }
 
             if (cqnOnset === '') {
-                if (cqnVowel.startsWith('iê')) cqnVowel = 'y' + cqnVowel.slice(1);
-                else if (cqnVowel === 'i') cqnVowel = 'y';
+                if (coda === '') {
+                    if (cqnVowel.startsWith('iê')) cqnVowel = 'y' + cqnVowel.slice(1);
+                    else if (cqnVowel === 'i') cqnVowel = 'y';
+                }
             }
             const startsWithEEI = /^[eêi]/.test(cqnVowel);
             if (!isQu) {
@@ -680,12 +682,12 @@
                 '=== MẪU v3.0 (XAML / Compose / SwiftUI & Từ giữ nguyên) ===',
                 'XAML (WPF / .NET MAUI), Jetpack Compose (Android / Kotlin Multiplatform), và SwiftUI (Apple) đều hướng tới UI khai báo. Điểm yếu: Nếu không kỷ luật tách state/holder, logic UI dễ rò vào hàm @Composable hoặc View. Điểm mạnh: Ít boilerplate hơn cho UI động, type-safe ngay từ lúc gõ, refactor/tìm kiếm/chia component tự nhiên như code thường (Data, node, source, else, reactive).',
                 '',
-                '=== MẪU v4.0 - v4.5 (Các ca đặc biệt cần kiểm thử) ===',
+                '=== MẪU v4.0 - v4.6 (Các ca đặc biệt cần kiểm thử) ===',
                 'ngoài, ngoại, tuyệt đối, đê / đây, đẩy bật Menu nhanh, túy, xung đột vần, nhưng, thẻ, công năng tuyệt vời.',
                 'phương pháp, phường, tương đối, tượng.',
                 'tùy tiện, thẻ tre, tiếng thét, tuyết rơi, tháng ngày, cuốc, quốc, cuối, cuốn mây trời đi.',
                 'thúi, thuý, cúi, quý, túi, túy, que, quê, quen, quên, hoa quả, quản, ắc quy.',
-                'yên bình, yêu thương, y tế.'
+                'yên bình, yêu thương, y tế, ý nghĩa, ít ỏi, in ấn.'
             ].join('\n');
             processText(true);
         });
