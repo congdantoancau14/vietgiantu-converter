@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Việt Giản Tự Âm Vị (VGT) - Tổng hợp quy tắc & Đối chiếu</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #334155;
+            --tone-color: #94a3b8; /* Màu xám cho kí tự dấu thanh */
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+        h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+        }
+        h2 {
+            color: var(--primary);
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            text-align: center;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .vgt-code {
+            font-family: "Courier New", Courier, monospace;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .tone {
+            color: var(--tone-color);
+            font-weight: 700;
+        }
+        .note-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .text-box {
+            padding: 1.25rem;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 1.08rem;
+            line-height: 1.85;
+        }
+        .text-box.vgt-box {
+            font-family: "Courier New", Courier, monospace;
+            background: #ffffff;
+            letter-spacing: 0.3px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        .badge-qn { background: #dcfce7; color: #166534; }
+        .badge-vgt { background: #dbeafe; color: #1e40af; }
+        .word-table td {
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .word-table td:nth-child(2), .word-table td:nth-child(3) {
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: #64748b;
+            font-size: 0.9rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Hệ Thống Việt Giản Tự Âm Vị (VGT)</h1>
+        <p class="subtitle">Tài liệu tổng hợp quy tắc cải tạo & tốc kí chữ Quốc ngữ không dấu (Phiên bản mới)</p>
+    </header>
+
+    <div class="note-box">
+        <strong>Nguyên tắc cốt lõi:</strong> Thay thế toàn bộ dấu phụ nguyên âm bằng tổ hợp nguyên âm Latin cơ bản, tối ưu hóa phụ âm đầu/cuối để tránh trùng lặp, khử dấu thanh ở vần nhập thanh bằng cặp phụ âm Dương/Âm, và mã hóa 6 thanh điệu bằng kí tự riêng (trong tài liệu này, <strong>kí tự dấu thanh được tô <span class="tone">màu xám</span></strong> để dễ nhận diện và đọc lướt).
+    </div>
+
+    <h2>1. Bảng Quy Tắc Chuyển Đổi</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Nguyên âm đơn (12 âm)</h3>
+            <table>
+                <tr><th>Cũ</th><th>Mới</th><th>Cũ</th><th>Mới</th></tr>
+                <tr><td>A</td><td class="vgt-code">A</td><td>O</td><td class="vgt-code">O</td></tr>
+                <tr><td>Ă</td><td class="vgt-code">AE</td><td>Ô</td><td class="vgt-code">OU</td></tr>
+                <tr><td>Â</td><td class="vgt-code">E</td><td>Ơ</td><td class="vgt-code">EA</td></tr>
+                <tr><td>E</td><td class="vgt-code">EE</td><td>U</td><td class="vgt-code">U</td></tr>
+                <tr><td>Ê</td><td class="vgt-code">EI</td><td>Ư</td><td class="vgt-code">II</td></tr>
+                <tr><td>I</td><td class="vgt-code">I</td><td>Y</td><td class="vgt-code">I</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Nguyên âm đôi (3 âm)</h3>
+            <table>
+                <tr><th>Cũ</th><th>Mới</th></tr>
+                <tr><td>IÊ / IA</td><td class="vgt-code">IE</td></tr>
+                <tr><td>UÔ / UA</td><td class="vgt-code">UO</td></tr>
+                <tr><td>ƯƠ / ƯA</td><td class="vgt-code">IA</td></tr>
+            </table>
+            <h3 style="margin-top: 1.5rem;">Phụ âm tắc (Nhập thanh)</h3>
+            <table>
+                <tr><th>Âm cũ</th><th>Dương nhập (Sắc)</th><th>Âm nhập (Nặng)</th></tr>
+                <tr><td>CH</td><td class="vgt-code">K</td><td class="vgt-code">J</td></tr>
+                <tr><td>C</td><td class="vgt-code">C</td><td class="vgt-code">G</td></tr>
+                <tr><td>P</td><td class="vgt-code">P</td><td class="vgt-code">B</td></tr>
+                <tr><td>T</td><td class="vgt-code">T</td><td class="vgt-code">D</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Phụ âm đầu (14 âm chuyển đổi)</h3>
+        <table>
+            <tr>
+                <th>Cũ</th><td>C</td><td>CH</td><td>D</td><td>Đ</td><td>GI</td><td>KH</td><td>NG</td><td>NH</td><td>P</td><td>PH</td><td>Q</td><td>TH</td><td>TR</td><td>X</td>
+            </tr>
+            <tr>
+                <th>Mới</th>
+                <td class="vgt-code">K</td><td class="vgt-code">C</td><td class="vgt-code">Z</td><td class="vgt-code">D</td>
+                <td class="vgt-code">J</td><td class="vgt-code">X</td><td class="vgt-code">W</td><td class="vgt-code">Y</td>
+                <td class="vgt-code">PP</td><td class="vgt-code">F</td><td class="vgt-code">K</td><td class="vgt-code">Q</td>
+                <td class="vgt-code">P</td><td class="vgt-code">CH</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Bán nguyên âm đầu</h3>
+            <table>
+                <tr><th>Cũ</th><th>Mới</th><th>Cũ</th><th>Mới</th></tr>
+                <tr><td>OA</td><td class="vgt-code">UA</td><td>UÊ</td><td class="vgt-code">UEI</td></tr>
+                <tr><td>OĂ</td><td class="vgt-code">UAE</td><td>UƠ</td><td class="vgt-code">UEA</td></tr>
+                <tr><td>OE</td><td class="vgt-code">UEE</td><td>UO</td><td class="vgt-code">WO</td></tr>
+                <tr><td>UÂ</td><td class="vgt-code">UE</td><td>UY</td><td class="vgt-code">WI</td></tr>
+                <tr><td>UYÊ</td><td class="vgt-code">WIE</td><td></td><td></td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Thanh điệu (Tô màu xám)</h3>
+            <table>
+                <tr>
+                    <th>Thanh</th>
+                    <th>Ngang (1)</th>
+                    <th>Huyền (2)</th>
+                    <th>Sắc (3)</th>
+                    <th>Hỏi (4)</th>
+                    <th>Ngã (5)</th>
+                    <th>Nặng (6)</th>
+                </tr>
+                <tr>
+                    <td><strong>Kết thúc Nguyên âm</strong></td>
+                    <td>—</td>
+                    <td class="vgt-code"><span class="tone">h</span></td>
+                    <td class="vgt-code"><span class="tone">s</span></td>
+                    <td class="vgt-code"><span class="tone">r</span></td>
+                    <td class="vgt-code"><span class="tone">x</span></td>
+                    <td class="vgt-code"><span class="tone">v</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Kết thúc Phụ âm</strong></td>
+                    <td>—</td>
+                    <td class="vgt-code"><span class="tone">e</span></td>
+                    <td class="vgt-code"><span class="tone">a</span></td>
+                    <td class="vgt-code"><span class="tone">i</span></td>
+                    <td class="vgt-code"><span class="tone">o</span></td>
+                    <td class="vgt-code"><span class="tone">u</span></td>
+                </tr>
+            </table>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.75rem;">
+                * <em>Lưu ý:</em> Các từ kết thúc bằng phụ âm tắc (C, CH, P, T) tự mang thanh Sắc (Dương nhập) hoặc Nặng (Âm nhập) nên <strong>không cần kí tự dấu thanh</strong>.
+            </p>
+        </div>
+    </div>
+
+    <h2>2. Văn Bản Đối Chiếu Ngẫu Nhiên</h2>
+    <div class="card">
+        <div class="comparison-grid">
+            <div>
+                <span class="badge badge-qn">Chữ Quốc Ngữ (Gốc)</span>
+                <div class="text-box">
+                    Buổi sáng ở làng quê rất yên bình. Ánh nắng nhẹ chiếu qua kẽ lá, làm những giọt sương sớm lấp lánh như ngọc. Tiếng chim hót ríu rít trên cành cây cao, gọi ngày mới bắt đầu. Người dân thong thả đi ra đồng, chuẩn bị cho một vụ mùa bội thu.
+                </div>
+            </div>
+            <div>
+                <span class="badge badge-vgt">Việt Giản Tự Âm Vị (Dấu thanh màu xám)</span>
+                <div class="text-box vgt-box">
+                    buoi<span class="tone">r</span> sang<span class="tone">a</span> ea<span class="tone">r</span> lang<span class="tone">e</span> kuei ret ien bihn<span class="tone">e</span>. ank<span class="tone">a</span> naeng<span class="tone">a</span> yei<span class="tone">v</span> cieu<span class="tone">s</span> kua kee<span class="tone">x</span> la<span class="tone">s</span>, lam<span class="tone">e</span> yiing<span class="tone">o</span> jod siang seam<span class="tone">a</span> lep lank<span class="tone">a</span> yii wog. tieng<span class="tone">a</span> cim hot riu<span class="tone">s</span> rit pein kany<span class="tone">e</span> kei kao, goi<span class="tone">v</span> wei<span class="tone">e</span> meai<span class="tone">s</span> baet deu<span class="tone">e</span>. wiai<span class="tone">e</span> zen qong qa<span class="tone">r</span> di ra doung<span class="tone">e</span>, cuen bi<span class="tone">v</span> co moud vu<span class="tone">v</span> muoh<span class="tone">e</span> boui<span class="tone">v</span> qu.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2>3. Phân Tích Chi Tiết Một Số Từ Tiêu Biểu</h2>
+    <div class="card">
+        <table class="word-table">
+            <thead>
+                <tr>
+                    <th>Chữ Quốc Ngữ</th>
+                    <th>VGT Âm Vị</th>
+                    <th>Thành phần dấu thanh</th>
+                    <th>Giải thích quy tắc áp dụng</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>buổi</td>
+                    <td class="vgt-code">buoi<span class="tone">r</span></td>
+                    <td class="vgt-code"><span class="tone">r</span> (Hỏi - NA)</td>
+                    <td><code>uô</code> → <code>uo</code>; bán nguyên âm cuối <code>i</code>; thanh hỏi sau nguyên âm là <code>r</code>.</td>
+                </tr>
+                <tr>
+                    <td>rất</td>
+                    <td class="vgt-code">ret</td>
+                    <td><em>(Khử dấu)</em></td>
+                    <td><code>â</code> → <code>e</code>; âm tắc <code>t</code> đi với thanh sắc giữ nguyên Dương nhập <code>t</code>.</td>
+                </tr>
+                <tr>
+                    <td>ánh</td>
+                    <td class="vgt-code">ank<span class="tone">a</span></td>
+                    <td class="vgt-code"><span class="tone">a</span> (Sắc - PA)</td>
+                    <td>Thanh sắc đi với phụ âm cuối (không phải âm tắc) dùng <code>a</code>.</td>
+                </tr>
+                <tr>
+                    <td>giọt</td>
+                    <td class="vgt-code">jod</td>
+                    <td><em>(Khử dấu)</em></td>
+                    <td>Phụ âm đầu <code>gi</code> → <code>j</code>; âm tắc <code>t</code> mang thanh nặng đổi thành Âm nhập <code>d</code>.</td>
+                </tr>
+                <tr>
+                    <td>sương</td>
+                    <td class="vgt-code">siang</td>
+                    <td>— (Ngang)</td>
+                    <td>Nguyên âm đôi <code>ươ</code> → <code>ia</code>; thanh ngang không ghi kí tự.</td>
+                </tr>
+                <tr>
+                    <td>ngọc</td>
+                    <td class="vgt-code">wog</td>
+                    <td><em>(Khử dấu)</em></td>
+                    <td>Phụ âm đầu <code>ng</code> → <code>w</code>; âm tắc <code>c</code> mang thanh nặng đổi thành Âm nhập <code>g</code>.</td>
+                </tr>
+                <tr>
+                    <td>trên</td>
+                    <td class="vgt-code">pein</td>
+                    <td>— (Ngang)</td>
+                    <td>Phụ âm đầu <code>tr</code> → <code>p</code>; nguyên âm <code>ê</code> → <code>ei</code>.</td>
+                </tr>
+                <tr>
+                    <td>người</td>
+                    <td class="vgt-code">wiai<span class="tone">e</span></td>
+                    <td class="vgt-code"><span class="tone">e</span> (Huyền - PA)</td>
+                    <td><code>ng</code> → <code>w</code>; <code>ươ</code> → <code>ia</code>; kết hợp <code>i</code> tạo <code>iai</code>; thanh huyền.</td>
+                </tr>
+                <tr>
+                    <td>thong thả</td>
+                    <td class="vgt-code">qong qa<span class="tone">r</span></td>
+                    <td class="vgt-code"><span class="tone">r</span> (Hỏi - NA)</td>
+                    <td>Phụ âm đầu <code>th</code> → <code>q</code>; <code>thả</code> thêm dấu hỏi nguyên âm <code>r</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        Xuất từ tài liệu gốc: <em>VIỆT GIẢN TỰ ÂM VỊ (new).pdf</em> (Tác giả: Trần Đức Phương) &amp; <em>Viet gian tu - am vi (old).pdf</em>.
+    </footer>
+</div>
+</body>
+</html>
