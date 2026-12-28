@@ -3,160 +3,478 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v3.1)</title>
+    <title>Công cụ chuyển đổi CQN ⇔ Việt Giản Tự (VGT) v3.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        .tone-char { color: #94a3b8; font-weight: 700; }
-        .no-tone-highlight .tone-char { color: inherit; font-weight: inherit; }
-        .ignored-token { color: #0284c7; background-color: #f0f9ff; border-radius: 3px; padding: 0 2px; }
-        .ambig-token { background-color: #fef3c7; color: #92400e; border-bottom: 1.5px dashed #d97706; border-radius: 3px; padding: 0 2px; }
-        .restored-token { background-color: #ecfdf5; color: #065f46; border-bottom: 1.5px solid #10b981; border-radius: 3px; padding: 0 2px; }
-        .word-span { cursor: pointer; border-radius: 3px; }
-        .word-span:hover { background-color: #e2e8f0; }
-        .vgt-font { font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace; }
-        .tab-btn.active { border-bottom: 2px solid #2563eb; color: #2563eb; font-weight: 600; }
-        #wordPopover { position: fixed; z-index: 50; display: none; }
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono-vgt { font-family: 'JetBrains Mono', monospace; }
+        .tone-mark { color: #94a3b8; font-weight: 700; transition: color 0.2s ease; }
+        .tone-hidden .tone-mark { color: inherit; font-weight: inherit; }
+
+        .ignored-token {
+            color: #0284c7;
+            background-color: #f0f9ff;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+        .ignored-hidden .ignored-token {
+            color: inherit;
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .ambig-token {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-bottom: 1.5px dashed #d97706;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+        .ambig-hidden .ambig-token {
+            background-color: transparent;
+            color: inherit;
+            border-bottom: none;
+            padding: 0;
+        }
+
+        .restored-token {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border-bottom: 1.5px solid #10b981;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .word-span {
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.12s ease;
+        }
+        .word-span:hover {
+            background-color: #e2e8f0;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        #wordPopover {
+            position: fixed;
+            z-index: 60;
+            display: none;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
-    <div class="max-w-6xl mx-auto">
-        <header class="mb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-slate-200 pb-4">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
-                    Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded ml-1">v3.1</span>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded-lg text-sm font-mono-vgt">VGT</span>
+                    Chuyển đổi Chữ Quốc Ngữ ⇔ Việt Giản Tự
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">v3.2</span>
                 </h1>
-                <p class="text-sm text-slate-500 mt-1">Tách dấu chấm ngắt câu chuẩn • Khôi phục Tab Quy tắc v1 • Gom debug vào tab "Quy tắc khác"</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Theo bộ quy tắc <em>VIỆT GIẢN TỰ ÂM VỊ (Phiên bản mới)</em> • Tách dấu ngắt câu • Hover xem gốc • Click hồi phục
+                </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
-                <label class="inline-flex items-center cursor-pointer bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
-                    <input type="checkbox" id="toggleToneColor" checked class="mr-2 accent-slate-500">
-                    <span>Tô <span class="text-slate-400 font-bold">màu xám</span> dấu thanh</span>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <label class="inline-flex items-center cursor-pointer select-none bg-slate-100 hover:bg-slate-200 transition px-3 py-1.5 rounded-lg font-medium text-slate-700">
+                    <input type="checkbox" id="toggleToneColor" checked class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-500 relative mr-2"></div>
+                    Tô xám dấu thanh
                 </label>
-                <label class="inline-flex items-center cursor-pointer bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
-                    <input type="checkbox" id="toggleIgnoreHighlight" checked class="mr-2 accent-sky-500">
-                    <span>Từ <span class="text-sky-600 font-semibold">giữ nguyên</span></span>
+                <label class="inline-flex items-center cursor-pointer select-none bg-sky-50 hover:bg-sky-100 transition px-3 py-1.5 rounded-lg font-medium text-sky-800 border border-sky-200">
+                    <input type="checkbox" id="toggleIgnoreHighlight" checked class="mr-2 accent-sky-600">
+                    Từ giữ nguyên
                 </label>
-                <label class="inline-flex items-center cursor-pointer bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
-                    <input type="checkbox" id="toggleAmbigHighlight" checked class="mr-2 accent-amber-500">
-                    <span>Cảnh báo <span class="text-amber-700 font-semibold">từ mơ hồ</span></span>
+                <label class="inline-flex items-center cursor-pointer select-none bg-amber-50 hover:bg-amber-100 transition px-3 py-1.5 rounded-lg font-medium text-amber-800 border border-amber-200">
+                    <input type="checkbox" id="toggleAmbigHighlight" checked class="mr-2 accent-amber-600">
+                    Cảnh báo mơ hồ
                 </label>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-3 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-                <span id="srcLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Chữ Quốc Ngữ (CQN)</span>
-                <button id="swapBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">⇄ Đảo chiều</button>
-                <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+
+        <!-- Converter Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <!-- Toolbar -->
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span id="labelFrom" class="font-semibold text-sm sm:text-base text-blue-700 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">Chữ Quốc Ngữ</span>
+                    <button id="btnSwap" title="Đảo chiều chuyển đổi" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 transition text-slate-700 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                    </button>
+                    <span id="labelTo" class="font-semibold text-sm sm:text-base text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">Việt Giản Tự (VGT)</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnSample" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 active:scale-95 transition">
+                        Nạp văn bản mẫu
+                    </button>
+                    <button id="btnSampleEdge" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 active:scale-95 transition">
+                        Mẫu ngoại lệ (tuyệt, Menu, công năng)
+                    </button>
+                    <button id="btnClear" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 active:scale-95 transition">
+                        Xóa
+                    </button>
+                    <button id="btnCopy" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:scale-95 transition flex items-center gap-1.5 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        Sao chép
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium">Nạp mẫu (tuyệt, Menu, công năng)</button>
-                <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium">Xóa</button>
-                <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">Sao chép</button>
+
+            <!-- Dual Panes (khôi phục font-size text-base sm:text-lg như v1) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                <!-- Input Pane -->
+                <div class="flex flex-col">
+                    <textarea id="inputText" rows="8" placeholder="Nhập hoặc dán văn bản tại đây..." class="w-full p-5 text-base sm:text-lg text-slate-800 bg-white focus:outline-none resize-none leading-relaxed flex-1 min-h-[240px]"></textarea>
+                    <div class="px-4 py-2 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+                        <span id="inputHint">Nhập Chữ Quốc Ngữ có dấu</span>
+                        <span id="charCount">0 kí tự</span>
+                    </div>
+                </div>
+
+                <!-- Output Pane -->
+                <div class="flex flex-col bg-slate-50/40">
+                    <div id="outputDisplay" class="w-full p-5 text-base sm:text-lg text-slate-900 leading-relaxed min-h-[240px] max-h-[440px] overflow-y-auto whitespace-pre-wrap break-words flex-1 font-mono-vgt">
+                        <span class="text-slate-400 font-sans italic">Kết quả chuyển đổi sẽ hiển thị tại đây...</span>
+                    </div>
+                    <div class="px-4 py-2 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+                        <span id="statsText">Chưa có dữ liệu</span>
+                        <span id="copyFeedback" class="text-emerald-600 font-medium opacity-0 transition-opacity duration-300">Đã sao chép văn bản thuần!</span>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <div>
-                <textarea id="inputText" class="w-full h-72 p-4 rounded-xl border border-slate-300 focus:border-blue-500 outline-none resize-none text-sm leading-relaxed bg-white shadow-sm" placeholder="Nhập văn bản CQN hoặc VGT..."></textarea>
-                <div class="text-xs text-slate-500 mt-1 flex justify-between px-1">
-                    <span id="charCount">0 ký tự</span>
-                    <span>Dấu . , ; : ! ? tách riêng khỏi từ</span>
-                </div>
+        <!-- Reference Rules Section (Khôi phục Tabs v1 + Tab Quy tắc khác) -->
+        <section class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50 px-4 pt-3 flex flex-wrap gap-1" id="tabsHeader">
+                <button data-tab="tab-tones" class="tab-btn active px-4 py-2.5 text-sm font-semibold rounded-t-lg border-t border-x border-slate-200 bg-white text-blue-600 -mb-px">Thanh điệu &amp; Nhập thanh</button>
+                <button data-tab="tab-consonants" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-600 hover:text-slate-900">Phụ âm đầu</button>
+                <button data-tab="tab-vowels" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-600 hover:text-slate-900">Nguyên âm đơn &amp; đôi</button>
+                <button data-tab="tab-glides" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-600 hover:text-slate-900">Bán nguyên âm đầu</button>
+                <button data-tab="tab-extra" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-600 hover:text-slate-900">Quy tắc khác</button>
             </div>
-            <div>
-                <div id="outputBox" class="w-full h-72 p-4 rounded-xl border border-slate-300 bg-white shadow-sm overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap break-words vgt-font"></div>
-                <div class="text-xs text-slate-500 mt-1 flex justify-between px-1">
-                    <span id="statsText">Chưa có dữ liệu</span>
-                    <span>Click từ để hồi phục gốc</span>
-                </div>
-            </div>
-        </div>
 
-        <!-- Bảng tra cứu quy tắc kiểu v1 + Tab Quy tắc khác -->
-        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div class="flex flex-wrap border-b border-slate-200 bg-slate-50 px-2 text-sm">
-                <button class="tab-btn active px-4 py-3" data-tab="tones">Thanh điệu &amp; Nhập thanh</button>
-                <button class="tab-btn px-4 py-3 text-slate-600" data-tab="initials">Phụ âm đầu</button>
-                <button class="tab-btn px-4 py-3 text-slate-600" data-tab="vowels">Nguyên âm đơn &amp; đôi</button>
-                <button class="tab-btn px-4 py-3 text-slate-600" data-tab="semivowels">Bán nguyên âm đầu</button>
-                <button class="tab-btn px-4 py-3 text-slate-600" data-tab="extra">Quy tắc khác</button>
-            </div>
-            <div class="p-5 text-sm">
+            <div class="p-5">
+                <!-- Tab 1: Tones -->
                 <div id="tab-tones" class="tab-panel">
-                    <table class="w-full border-collapse text-center">
-                        <thead><tr class="bg-slate-100"><th class="border p-2">Loại</th><th class="border p-2">Ngang</th><th class="border p-2">Huyền</th><th class="border p-2">Sắc</th><th class="border p-2">Hỏi</th><th class="border p-2">Ngã</th><th class="border p-2">Nặng</th></tr></thead>
-                        <tbody>
-                            <tr><td class="border p-2 font-medium">Kết thúc nguyên âm</td><td class="border p-2">—</td><td class="border p-2 tone-char">h</td><td class="border p-2 tone-char">s</td><td class="border p-2 tone-char">r</td><td class="border p-2 tone-char">x</td><td class="border p-2 tone-char">v</td></tr>
-                            <tr><td class="border p-2 font-medium">Kết thúc phụ âm vang</td><td class="border p-2">—</td><td class="border p-2 tone-char">e</td><td class="border p-2 tone-char">a</td><td class="border p-2 tone-char">i</td><td class="border p-2 tone-char">o</td><td class="border p-2 tone-char">u</td></tr>
-                            <tr><td class="border p-2 font-medium">Nhập thanh (CH/C/P/T)</td><td class="border p-2" colspan="3">Dương nhập: k / c / p / t</td><td class="border p-2" colspan="3">Âm nhập: j / g / b / d</td></tr>
-                        </tbody>
-                    </table>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Bảng 6 thanh điệu (Tô màu xám)</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                                    <thead class="bg-slate-100 text-slate-700">
+                                        <tr>
+                                            <th class="border border-slate-200 px-3 py-2 text-left">Loại vần</th>
+                                            <th class="border border-slate-200 px-2 py-2">Ngang</th>
+                                            <th class="border border-slate-200 px-2 py-2">Huyền</th>
+                                            <th class="border border-slate-200 px-2 py-2">Sắc</th>
+                                            <th class="border border-slate-200 px-2 py-2">Hỏi</th>
+                                            <th class="border border-slate-200 px-2 py-2">Ngã</th>
+                                            <th class="border border-slate-200 px-2 py-2">Nặng</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-center font-mono-vgt">
+                                        <tr>
+                                            <td class="border border-slate-200 px-3 py-2 text-left font-sans font-medium bg-slate-50">Kết thúc Nguyên âm</td>
+                                            <td class="border border-slate-200 py-2 text-slate-400">—</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">h</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">s</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">r</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">x</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">v</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-200 px-3 py-2 text-left font-sans font-medium bg-slate-50">Kết thúc Phụ âm vang (m, n, ng, nh)</td>
+                                            <td class="border border-slate-200 py-2 text-slate-400">—</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">e</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">a</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">i</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">o</td>
+                                            <td class="border border-slate-200 py-2 tone-mark">u</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Phụ âm tắc (Nhập thanh - tự khử dấu)</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border-collapse border border-slate-200">
+                                    <thead class="bg-slate-100 text-slate-700">
+                                        <tr>
+                                            <th class="border border-slate-200 px-3 py-2">Âm cuối cũ</th>
+                                            <th class="border border-slate-200 px-3 py-2">Dương nhập (Sắc)</th>
+                                            <th class="border border-slate-200 px-3 py-2">Âm nhập (Nặng)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-center font-mono-vgt">
+                                        <tr><td class="border border-slate-200 py-1.5 font-sans font-medium">C</td><td class="border border-slate-200 py-1.5 text-blue-700 font-bold">C</td><td class="border border-slate-200 py-1.5 text-emerald-700 font-bold">G</td></tr>
+                                        <tr><td class="border border-slate-200 py-1.5 font-sans font-medium">CH</td><td class="border border-slate-200 py-1.5 text-blue-700 font-bold">K</td><td class="border border-slate-200 py-1.5 text-emerald-700 font-bold">J</td></tr>
+                                        <tr><td class="border border-slate-200 py-1.5 font-sans font-medium">P</td><td class="border border-slate-200 py-1.5 text-blue-700 font-bold">P</td><td class="border border-slate-200 py-1.5 text-emerald-700 font-bold">B</td></tr>
+                                        <tr><td class="border border-slate-200 py-1.5 font-sans font-medium">T</td><td class="border border-slate-200 py-1.5 text-blue-700 font-bold">T</td><td class="border border-slate-200 py-1.5 text-emerald-700 font-bold">D</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div id="tab-initials" class="tab-panel hidden">
-                    <p class="text-slate-600">C → k, CH → c, D → z, Đ → d, GI → j, KH → x, NG → w, NH → y, P → pp, PH → f, Q → ku, TH → q, TR → p, X → ch.</p>
+
+                <!-- Tab 2: Consonants -->
+                <div id="tab-consonants" class="tab-panel hidden">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Bảng chuyển đổi phụ âm đầu</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border-collapse border border-slate-200 text-center">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="border border-slate-200 px-3 py-2 text-left bg-slate-50">Cũ</th>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">C</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">CH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">D</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">Đ</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">GI</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">GH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">KH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">NG/NGH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">NH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">P</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">PH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">Q</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">TH</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">TR</td>
+                                    <td class="border border-slate-200 px-2 py-2 font-semibold">X</td>
+                                </tr>
+                            </thead>
+                            <tbody class="font-mono-vgt font-bold text-blue-700">
+                                <tr>
+                                    <th class="border border-slate-200 px-3 py-2 text-left font-sans text-slate-700 bg-slate-50">Mới</th>
+                                    <td class="border border-slate-200 px-2 py-2">K</td>
+                                    <td class="border border-slate-200 px-2 py-2">C</td>
+                                    <td class="border border-slate-200 px-2 py-2">Z</td>
+                                    <td class="border border-slate-200 px-2 py-2">D</td>
+                                    <td class="border border-slate-200 px-2 py-2">J</td>
+                                    <td class="border border-slate-200 px-2 py-2">G</td>
+                                    <td class="border border-slate-200 px-2 py-2">X</td>
+                                    <td class="border border-slate-200 px-2 py-2">W</td>
+                                    <td class="border border-slate-200 px-2 py-2">Y</td>
+                                    <td class="border border-slate-200 px-2 py-2">PP</td>
+                                    <td class="border border-slate-200 px-2 py-2">F</td>
+                                    <td class="border border-slate-200 px-2 py-2">K</td>
+                                    <td class="border border-slate-200 px-2 py-2">Q</td>
+                                    <td class="border border-slate-200 px-2 py-2">P</td>
+                                    <td class="border border-slate-200 px-2 py-2">CH</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">* Các phụ âm đầu <code>B, G, H, K, L, M, N, R, S, T, V</code> giữ nguyên.</p>
                 </div>
+
+                <!-- Tab 3: Vowels -->
                 <div id="tab-vowels" class="tab-panel hidden">
-                    <p class="text-slate-600">Đơn: a→a, ă→ae, â→e, e→ee, ê→ei, i/y→i, o→o, ô→ou, ơ→ea, u→u, ư→ii. Đôi: iê/ia→ie, uô/ua→uo, ươ/ưa→ia.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Nguyên âm đơn (12 âm)</h3>
+                            <table class="w-full text-sm border-collapse border border-slate-200 text-center">
+                                <thead class="bg-slate-100">
+                                    <tr><th class="border border-slate-200 py-1.5">Cũ</th><th class="border border-slate-200 py-1.5">Mới</th><th class="border border-slate-200 py-1.5">Cũ</th><th class="border border-slate-200 py-1.5">Mới</th></tr>
+                                </thead>
+                                <tbody class="font-mono-vgt">
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">A</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">A</td><td class="border border-slate-200 py-1.5 font-sans">O</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">O</td></tr>
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">Ă</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">AE</td><td class="border border-slate-200 py-1.5 font-sans">Ô</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">OU</td></tr>
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">Â</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">E</td><td class="border border-slate-200 py-1.5 font-sans">Ơ</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">EA</td></tr>
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">E</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">EE</td><td class="border border-slate-200 py-1.5 font-sans">U</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">U</td></tr>
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">Ê</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">EI</td><td class="border border-slate-200 py-1.5 font-sans">Ư</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">II</td></tr>
+                                    <tr><td class="border border-slate-200 py-1.5 font-sans">I</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">I</td><td class="border border-slate-200 py-1.5 font-sans">Y</td><td class="border border-slate-200 py-1.5 font-bold text-blue-700">I</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-3">Nguyên âm đôi (3 âm)</h3>
+                            <table class="w-full text-sm border-collapse border border-slate-200 text-center">
+                                <thead class="bg-slate-100">
+                                    <tr><th class="border border-slate-200 py-2">Cũ</th><th class="border border-slate-200 py-2">Mới</th></tr>
+                                </thead>
+                                <tbody class="font-mono-vgt">
+                                    <tr><td class="border border-slate-200 py-2 font-sans">IÊ / IA</td><td class="border border-slate-200 py-2 font-bold text-blue-700">IE</td></tr>
+                                    <tr><td class="border border-slate-200 py-2 font-sans">UÔ / UA</td><td class="border border-slate-200 py-2 font-bold text-blue-700">UO</td></tr>
+                                    <tr><td class="border border-slate-200 py-2 font-sans">ƯƠ / ƯA</td><td class="border border-slate-200 py-2 font-bold text-blue-700">IA</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div id="tab-semivowels" class="tab-panel hidden">
-                    <p class="text-slate-600">oa→ua, oă→uae, oe→uee, uâ→ue, uê→uei, uơ→uea, uy→wi, uyê→wie.</p>
+
+                <!-- Tab 4: Glides -->
+                <div id="tab-glides" class="tab-panel hidden">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Bán nguyên âm đầu (âm đệm)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 text-center">
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">OA</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UA</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">OĂ</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UAE</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">OE</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UEE</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UÂ</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UE</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UÊ</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UEI</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UƠ</div><div class="font-mono-vgt font-bold text-blue-700 text-base">UEA</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UO</div><div class="font-mono-vgt font-bold text-blue-700 text-base">WO</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UY</div><div class="font-mono-vgt font-bold text-blue-700 text-base">WI</div></div>
+                        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-500">UYÊ</div><div class="font-mono-vgt font-bold text-blue-700 text-base">WIE</div></div>
+                    </div>
                 </div>
-                <div id="tab-extra" class="tab-panel hidden space-y-3">
-                    <details class="rounded-lg border border-slate-200 bg-slate-50 p-3" open>
-                        <summary class="cursor-pointer font-semibold text-slate-800">Debug &amp; Cảnh báo từ mơ hồ (ẩn/thu gọn khi không cần)</summary>
-                        <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 text-xs">
-                            <li><strong>Tách dấu chấm ngắt câu:</strong> Token chữ không nuốt dấu <code>. , ; : ! ?</code> nên highlight "từ giữ nguyên" không bao giờ phủ sang từ cuối câu.</li>
-                            <li><strong><code>tuyệt</code>:</strong> Chuyển sang VGT thành <code>wied</code> (âm tắc <code>d</code>), dịch ngược khôi phục đúng <code>tuyệt</code>.</li>
-                            <li><strong><code>Menu</code>:</strong> Thêm vào danh sách từ mơ hồ/ngoại ngữ để highlight cảnh báo vàng thay vì ép sang <code>mận</code>.</li>
-                            <li><strong><code>công năng</code>:</strong> Dịch sang VGT <code>koung naeng</code>, dịch ngược khớp <code>ae</code>+<code>ng</code> về <code>công năng</code>.</li>
-                            <li><strong>Hover / Click:</strong> Rê chuột xem ánh xạ gốc; click để bật popover hồi phục thủ công.</li>
+
+                <!-- Tab 5: Quy tắc khác (Debug & Lưu ý) -->
+                <div id="tab-extra" class="tab-panel hidden space-y-4">
+                    <div class="flex flex-wrap gap-4 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="flex items-center gap-1.5"><span class="tone-mark font-mono-vgt">h s r x v / e a i o u</span> : Kí tự dấu thanh</div>
+                        <div class="flex items-center gap-1.5"><span class="ignored-token">Menu</span> : Từ giữ nguyên (ngoại ngữ/code)</div>
+                        <div class="flex items-center gap-1.5"><span class="ambig-token">time</span> : Từ mơ hồ (cảnh báo dịch ngược)</div>
+                        <div class="flex items-center gap-1.5"><span class="restored-token">gốc</span> : Đã hồi phục thủ công</div>
+                    </div>
+
+                    <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <summary class="cursor-pointer font-semibold text-slate-800 text-sm">
+                            Các quy tắc xử lý ngoại lệ &amp; debug (nhấp để mở rộng)
+                        </summary>
+                        <ul class="list-disc pl-5 mt-3 space-y-1.5 text-xs sm:text-sm text-slate-600">
+                            <li><strong>Tách dấu ngắt câu chuẩn:</strong> Dấu <code>. , ; : ! ? /</code> được tách riêng khỏi token chữ nên highlight "từ giữ nguyên" không bao giờ phủ sang từ cuối câu.</li>
+                            <li><strong><code>tuyệt</code> (CQN ⇔ VGT):</strong> Xử lý chuẩn bán nguyên âm đầu <code>uyê</code> + âm tắc <code>t</code> (nặng → <code>d</code>), dịch xuôi và dịch ngược khôi phục đúng <code>tuyệt</code>.</li>
+                            <li><strong><code>Menu</code>:</strong> Nằm trong danh sách từ mơ hồ/ngoại ngữ, luôn có cảnh báo vàng khi dịch ngược để tránh ép nhầm sang <code>mận</code>.</li>
+                            <li><strong><code>công năng</code>:</strong> Dịch xuôi <code>koung naeng</code>, dịch ngược khôi phục chuẩn <code>công năng</code> (không kẹt ở <code>ae</code> + <code>ng</code>).</li>
+                            <li><strong>Tương tác từng từ:</strong> Rê chuột (hover) để xem ánh xạ gốc; click vào từ để mở popover hồi phục về từ nguồn hoặc dịch lại.</li>
                         </ul>
                     </details>
                 </div>
             </div>
         </section>
-    </div>
+    </main>
 
-    <div id="wordPopover" class="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-xs w-56">
-        <div id="popoverMapping" class="font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1 mb-2"></div>
+    <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-200 bg-white mt-auto">
+        Hệ thống Việt Giản Tự Âm Vị (VGT) • Chạy trực tiếp trên trình duyệt, không cần máy chủ.
+    </footer>
+
+    <!-- Popover khi click vào 1 từ -->
+    <div id="wordPopover" class="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-xs w-60">
+        <div class="font-semibold text-slate-700 mb-1">Chi tiết ánh xạ</div>
+        <div id="popoverMapping" class="font-mono-vgt bg-slate-50 border border-slate-200 rounded px-2 py-1.5 mb-2 text-slate-800 break-all"></div>
         <div class="flex gap-2">
-            <button id="popoverToggleBtn" class="flex-1 px-2 py-1.5 rounded bg-blue-600 text-white font-medium">Hồi phục</button>
-            <button id="popoverCloseBtn" class="px-2 py-1.5 rounded bg-slate-100 text-slate-600 font-medium">Đóng</button>
+            <button id="popoverToggleBtn" class="flex-1 px-2 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-medium transition">Hồi phục</button>
+            <button id="popoverCloseBtn" class="px-2 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition">Đóng</button>
         </div>
     </div>
 
     <script>
-        const TONE_MARKS = { '\u0300': 1, '\u0301': 2, '\u0309': 3, '\u0303': 4, '\u0323': 5 };
-        const TONE_VOWEL_OPEN = ['', 'h', 's', 'r', 'x', 'v'];
-        const TONE_CONSONANT  = ['', 'e', 'a', 'i', 'o', 'u'];
+        // ===========================
+        // 1. DỮ LIỆU & TỪ ĐIỂN QUY TẮC
+        // ===========================
+        let mode = 'cqn2vgt'; // 'cqn2vgt' | 'vgt2cqn'
+        let lastPlainOutput = '';
+        let restoredIndices = new Set();
+        let currentTokensMeta = [];
+        let activePopoverIdx = -1;
 
-        const INITIAL_CQN_TO_VGT = {
-            'ngh': 'w', 'ng': 'w', 'nh': 'y', 'ch': 'c', 'kh': 'x',
-            'ph': 'f', 'th': 'q', 'tr': 'p', 'gi': 'j', 'gh': 'g',
-            'qu': 'ku', 'c': 'k', 'k': 'k', 'd': 'z', 'đ': 'd',
-            'p': 'pp', 'x': 'ch',
-            'b': 'b', 'g': 'g', 'h': 'h', 'l': 'l', 'm': 'm',
-            'n': 'n', 'r': 'r', 's': 's', 't': 't', 'v': 'v'
+        const SAMPLE_CQN = "Buổi sáng ở làng quê rất yên bình. Ánh nắng nhẹ chiếu qua kẽ lá, làm những giọt sương sớm lấp lánh như ngọc. Tiếng chim hót ríu rít trên cành cây cao, gọi ngày mới bắt đầu. Người dân thong thả đi ra đồng, chuẩn bị cho một vụ mùa bội thu.";
+        const SAMPLE_EDGE = "Menu hôm nay tuyệt vời, có công năng rõ ràng và hỗ trợ nhiều tác vụ.";
+
+        const TONE_MAP_COMBINING = {
+            '\u0300': 1, '\u0301': 2, '\u0309': 3, '\u0303': 4, '\u0323': 5
         };
 
-        const VOWEL_MAP_CQN_TO_VGT = {
-            'iêu': 'ieu', 'yêu': 'ieu', 'ươu': 'iau', 'ươi': 'iai', 'uôi': 'uoi',
-            'uya': 'wia', 'uyê': 'wie',
-            'iê': 'ie', 'ia': 'ie', 'yê': 'ie',
-            'uô': 'uo', 'ua': 'uo', 'ươ': 'ia', 'ưa': 'ia',
-            'oă': 'uae', 'oa': 'ua', 'oe': 'uee', 'uâ': 'ue', 'uê': 'uei', 'uơ': 'uea', 'uy': 'wi',
-            'a': 'a', 'ă': 'ae', 'â': 'e', 'e': 'ee', 'ê': 'ei', 'i': 'i', 'y': 'i',
-            'o': 'o', 'ô': 'ou', 'ơ': 'ea', 'u': 'u', 'ư': 'ii'
+        const VOWEL_TONE_TABLE = {
+            'a': ['a', 'à', 'á', 'ả', 'ã', 'ạ'],
+            'ă': ['ă', 'ằ', 'ắ', 'ẳ', 'ẵ', 'ặ'],
+            'â': ['â', 'ầ', 'ấ', 'ẩ', 'ẫ', 'ậ'],
+            'e': ['e', 'è', 'é', 'ẻ', 'ẽ', 'ẹ'],
+            'ê': ['ê', 'ề', 'ế', 'ể', 'ễ', 'ệ'],
+            'i': ['i', 'ì', 'í', 'ỉ', 'ĩ', 'ị'],
+            'o': ['o', 'ò', 'ó', 'ỏ', 'õ', 'ọ'],
+            'ô': ['ô', 'ồ', 'ố', 'ổ', 'ỗ', 'ộ'],
+            'ơ': ['ơ', 'ờ', 'ớ', 'ở', 'ỡ', 'ợ'],
+            'u': ['u', 'ù', 'ú', 'ủ', 'ũ', 'ụ'],
+            'ư': ['ư', 'ừ', 'ứ', 'ử', 'ữ', 'ự'],
+            'y': ['y', 'ỳ', 'ý', 'ỷ', 'ỹ', 'ỵ']
         };
 
-        const ENGLISH_STRICT_SET = new Set([
+        const TONE_VOWEL_END = ['', 'h', 's', 'r', 'x', 'v'];
+        const TONE_CONS_END  = ['', 'e', 'a', 'i', 'o', 'u'];
+
+        const INITIAL_CQN_TO_VGT = [
+            ['ngh', 'w'], ['ng', 'w'], ['nh', 'y'], ['ch', 'c'], ['kh', 'x'],
+            ['ph', 'f'], ['th', 'q'], ['tr', 'p'], ['gi', 'j'], ['gh', 'g'],
+            ['qu', 'k'],
+            ['c', 'k'], ['d', 'z'], ['đ', 'd'], ['p', 'pp'], ['q', 'k'], ['x', 'ch']
+        ];
+
+        const GLIDES_CQN_TO_VGT = [
+            ['uyê', 'wie'], ['uy', 'wi'], ['uê', 'uei'], ['uơ', 'uea'], ['uâ', 'ue'],
+            ['oă', 'uae'], ['oe', 'uee'], ['oa', 'ua'], ['uo', 'wo']
+        ];
+
+        const DIPHTHONGS_CQN_TO_VGT = [
+            ['iê', 'ie'], ['ia', 'ie'], ['yê', 'ie'],
+            ['uô', 'uo'], ['ua', 'uo'],
+            ['ươ', 'ia'], ['ưa', 'ia']
+        ];
+
+        const VOWELS_CQN_TO_VGT = {
+            'ă': 'ae', 'â': 'e', 'e': 'ee', 'ê': 'ei', 'ô': 'ou', 'ơ': 'ea', 'ư': 'ii',
+            'a': 'a', 'i': 'i', 'o': 'o', 'u': 'u', 'y': 'i'
+        };
+
+        const STOP_CQN_TO_VGT = {
+            'ch': { 2: 'k', 5: 'j' },
+            'c':  { 2: 'c', 5: 'g' },
+            'p':  { 2: 'p', 5: 'b' },
+            't':  { 2: 't', 5: 'd' }
+        };
+
+        const INITIAL_VGT_TO_CQN = [
+            ['ch', 'x'], ['pp', 'p'],
+            ['c', 'ch'], ['z', 'd'], ['d', 'đ'], ['j', 'gi'], ['x', 'kh'],
+            ['w', 'ng'], ['y', 'nh'], ['f', 'ph'], ['q', 'th'], ['p', 'tr'], ['k', 'c']
+        ];
+
+        const STOP_VGT_TO_CQN = {
+            'k': { coda: 'ch', tone: 2 },
+            'j': { coda: 'ch', tone: 5 },
+            'c': { coda: 'c',  tone: 2 },
+            'g': { coda: 'c',  tone: 5 },
+            'p': { coda: 'p',  tone: 2 },
+            'b': { coda: 'p',  tone: 5 },
+            't': { coda: 't',  tone: 2 },
+            'd': { coda: 't',  tone: 5 }
+        };
+
+        const VOWEL_TONE_CHAR_MAP = { 'h': 1, 's': 2, 'r': 3, 'x': 4, 'v': 5 };
+        const CONS_TONE_CHAR_MAP  = { 'e': 1, 'a': 2, 'i': 3, 'o': 4, 'u': 5 };
+
+        const FOREIGN_STRICT_SET = new Set([
             'menu', 'windows', 'taskbar', 'shortcut', 'batch', 'script', 'target', 'registry',
-            'gui', 'xaml', 'xml', 'ui', 'api', 'html', 'css', 'json', 'compose', 'swiftui'
+            'gui', 'xaml', 'xml', 'ui', 'api', 'html', 'css', 'json', 'compose', 'swiftui',
+            'appusermodelid', 'code', 'node', 'data', 'state', 'view', 'binding', 'command'
         ]);
 
-        const AMBIGUOUS_WORDS = new Set(['menu', 'time', 'name', 'game', 'line', 'note', 'code', 'node', 'data']);
+        const AMBIGUOUS_WORDS = new Set([
+            'menu', 'time', 'name', 'game', 'line', 'note', 'code', 'node', 'data', 'save', 'mode'
+        ]);
+
+        const CQN_TO_VGT_EXCEPTIONS = {
+            'tuyệt': 'wied'
+        };
 
         const VGT_TO_CQN_EXCEPTIONS = {
             'wied': 'tuyệt',
@@ -170,195 +488,453 @@
 
         const VIET_CHARS_REGEX = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;
 
-        function extractTone(str) {
-            const nfd = str.normalize('NFD');
-            let tone = 0, base = '';
+        // ===========================
+        // 2. HÀM TIỆN ÍCH & CHUYỂN ĐỔI
+        // ===========================
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function applyCase(str, isCap, isAllUpper) {
+            if (!str) return str;
+            if (isAllUpper) return str.toUpperCase();
+            if (isCap) return str[0].toUpperCase() + str.slice(1);
+            return str;
+        }
+
+        function stripTone(word) {
+            const nfd = word.normalize('NFD');
+            let tone = 0;
+            let stripped = '';
             for (const ch of nfd) {
-                if (TONE_MARKS[ch] !== undefined) tone = TONE_MARKS[ch];
-                else base += ch;
+                if (TONE_MAP_COMBINING[ch] !== undefined) {
+                    tone = TONE_MAP_COMBINING[ch];
+                } else {
+                    stripped += ch;
+                }
             }
-            return { base: base.normalize('NFC'), tone };
+            return { text: stripped.normalize('NFC'), tone };
         }
 
-        function applyCase(str, isCap) {
-            if (!isCap || !str) return str;
-            return str[0].toUpperCase() + str.slice(1);
+        function convertWordCqnToVgt(rawWord) {
+            if (!rawWord) return { plain: '', body: '', toneChar: '', ignored: true, ambiguous: false };
+            const lower = rawWord.toLowerCase();
+            const isAllUpper = rawWord === rawWord.toUpperCase() && rawWord !== rawWord.toLowerCase();
+            const isCap = rawWord[0] === rawWord[0].toUpperCase() && rawWord[0] !== rawWord[0].toLowerCase();
+            const isAmbig = AMBIGUOUS_WORDS.has(lower);
+
+            if (FOREIGN_STRICT_SET.has(lower) && !VIET_CHARS_REGEX.test(rawWord)) {
+                return { plain: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: isAmbig };
+            }
+
+            if (CQN_TO_VGT_EXCEPTIONS[lower]) {
+                const body = applyCase(CQN_TO_VGT_EXCEPTIONS[lower], isCap, isAllUpper);
+                return { plain: body, body, toneChar: '', ignored: false, ambiguous: isAmbig };
+            }
+
+            const { text: lowerClean, tone } = stripTone(lower);
+            let rest = lowerClean;
+
+            let initialVgt = '';
+            if (rest.startsWith('gi') && rest.length > 2 && 'aăâeêioôơuưy'.includes(rest[2])) {
+                initialVgt = 'j';
+                rest = rest.slice(2);
+            } else if (rest.startsWith('qu')) {
+                initialVgt = 'k';
+                rest = rest.slice(1);
+            } else {
+                const initList = ['ngh', 'ng', 'nh', 'ch', 'kh', 'ph', 'th', 'tr', 'gh', 'c', 'd', 'đ', 'p', 'q', 'x', 'b', 'g', 'h', 'k', 'l', 'm', 'n', 'r', 's', 't', 'v'];
+                for (const ini of initList) {
+                    if (rest.startsWith(ini)) {
+                        const mapped = INITIAL_CQN_TO_VGT.find(([k]) => k === ini);
+                        initialVgt = mapped ? mapped[1] : ini;
+                        rest = rest.slice(ini.length);
+                        break;
+                    }
+                }
+            }
+
+            let codaCqn = '';
+            for (const c of ['ng', 'nh', 'ch', 'c', 'm', 'n', 'p', 't']) {
+                if (rest.endsWith(c) && rest.length > c.length) {
+                    codaCqn = c;
+                    rest = rest.slice(0, -c.length);
+                    break;
+                }
+            }
+
+            let vowelPart = '';
+            let vRest = rest;
+            for (const [gCqn, gVgt] of GLIDES_CQN_TO_VGT) {
+                if (vRest.startsWith(gCqn) && vRest.length >= gCqn.length) {
+                    if (gCqn === 'uo' && vRest === 'uo') continue;
+                    vowelPart += gVgt;
+                    vRest = vRest.slice(gCqn.length);
+                    break;
+                }
+            }
+            while (vRest.length > 0) {
+                let matched = false;
+                for (const [dCqn, dVgt] of DIPHTHONGS_CQN_TO_VGT) {
+                    if (vRest.startsWith(dCqn)) {
+                        vowelPart += dVgt;
+                        vRest = vRest.slice(dCqn.length);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    const ch = vRest[0];
+                    vowelPart += VOWELS_CQN_TO_VGT[ch] || ch;
+                    vRest = vRest.slice(1);
+                }
+            }
+
+            let codaVgt = codaCqn;
+            let toneChar = '';
+            if (STOP_CQN_TO_VGT[codaCqn]) {
+                codaVgt = STOP_CQN_TO_VGT[codaCqn][tone] || codaCqn;
+                toneChar = '';
+            } else if (codaCqn !== '') {
+                toneChar = TONE_CONS_END[tone] || '';
+            } else {
+                toneChar = TONE_VOWEL_END[tone] || '';
+            }
+
+            let baseWord = applyCase(initialVgt + vowelPart + codaVgt, isCap, isAllUpper);
+            let tChar = isAllUpper ? toneChar.toUpperCase() : toneChar;
+            return { plain: baseWord + tChar, body: baseWord, toneChar: tChar, ignored: false, ambiguous: isAmbig };
         }
 
-        function escapeHtml(s) {
-            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        function applyToneToCqnSyllable(syllable, tone) {
+            if (tone === 0) return syllable;
+            const chars = Array.from(syllable);
+            const vowelsIdx = [];
+            chars.forEach((ch, idx) => {
+                if (VOWEL_TONE_TABLE[ch]) vowelsIdx.push(idx);
+            });
+            if (vowelsIdx.length === 0) return syllable;
+
+            let targetIdx = vowelsIdx[0];
+            if (vowelsIdx.length > 1) {
+                const priority = vowelsIdx.find(i => 'êơôâă'.includes(chars[i]));
+                if (priority !== undefined) {
+                    targetIdx = priority;
+                } else {
+                    const lastVowelPos = vowelsIdx[vowelsIdx.length - 1];
+                    const hasCoda = lastVowelPos < chars.length - 1;
+                    targetIdx = hasCoda ? lastVowelPos : (vowelsIdx.length === 2 ? vowelsIdx[0] : vowelsIdx[1]);
+                }
+            }
+            const baseV = chars[targetIdx];
+            chars[targetIdx] = VOWEL_TONE_TABLE[baseV][tone];
+            return chars.join('');
         }
 
-        function convertWordCQNtoVGT(raw) {
-            const lower = raw.toLowerCase();
-            if (ENGLISH_STRICT_SET.has(lower) && !VIET_CHARS_REGEX.test(raw)) {
-                return { text: raw, body: raw, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_WORDS.has(lower) };
-            }
-            const isCap = raw[0] !== raw[0].toLowerCase();
-            if (lower === 'tuyệt') {
-                const res = applyCase('wied', isCap);
-                return { text: res, body: res, toneChar: '', ignored: false, ambiguous: false };
-            }
-            const { base, tone } = extractTone(lower);
-            let onset = '', rest = base;
-            for (const k of Object.keys(INITIAL_CQN_TO_VGT).sort((a,b)=>b.length-a.length)) {
-                if (base.startsWith(k)) { onset = k; rest = base.slice(k.length); break; }
-            }
-            let coda = '';
-            for (const c of ['ng','nh','ch','c','m','n','p','t']) {
-                if (rest.endsWith(c)) { coda = c; rest = rest.slice(0, -c.length); break; }
-            }
-            const vgtOnset = onset ? INITIAL_CQN_TO_VGT[onset] : '';
-            let vgtVowel = rest;
-            for (const vk of Object.keys(VOWEL_MAP_CQN_TO_VGT).sort((a,b)=>b.length-a.length)) {
-                if (rest === vk) { vgtVowel = VOWEL_MAP_CQN_TO_VGT[vk]; break; }
-            }
-            let vgtCoda = coda, toneChar = '';
-            if (['c','ch','p','t'].includes(coda)) {
-                const heavy = tone === 5;
-                if (coda === 'ch') vgtCoda = heavy ? 'j' : 'k';
-                else if (coda === 'c') vgtCoda = heavy ? 'g' : 'c';
-                else if (coda === 'p') vgtCoda = heavy ? 'b' : 'p';
-                else if (coda === 't') vgtCoda = heavy ? 'd' : 't';
-            } else if (coda) toneChar = TONE_CONSONANT[tone] || '';
-            else toneChar = TONE_VOWEL_OPEN[tone] || '';
+        function convertWordVgtToCqn(rawWord) {
+            if (!rawWord) return { plain: '', body: '', toneChar: '', ignored: true, ambiguous: false };
+            const lower = rawWord.toLowerCase();
+            const isAllUpper = rawWord === rawWord.toUpperCase() && rawWord !== rawWord.toLowerCase();
+            const isCap = rawWord[0] === rawWord[0].toUpperCase() && rawWord[0] !== rawWord[0].toLowerCase();
+            const isAmbig = AMBIGUOUS_WORDS.has(lower);
 
-            const body = applyCase(vgtOnset + vgtVowel + vgtCoda, isCap);
-            const full = body + toneChar;
-            return { text: full, body, toneChar, ignored: false, ambiguous: AMBIGUOUS_WORDS.has(lower) };
-        }
-
-        function convertWordVGTtoCQN(raw) {
-            const lower = raw.toLowerCase();
-            const isCap = raw[0] !== raw[0].toLowerCase();
-            if (ENGLISH_STRICT_SET.has(lower)) {
-                return { text: raw, body: raw, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_WORDS.has(lower) };
+            if (FOREIGN_STRICT_SET.has(lower)) {
+                return { plain: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: isAmbig };
             }
+
             if (VGT_TO_CQN_EXCEPTIONS[lower]) {
-                const res = applyCase(VGT_TO_CQN_EXCEPTIONS[lower], isCap);
-                return { text: res, body: res, toneChar: '', ignored: false, ambiguous: AMBIGUOUS_WORDS.has(lower) };
+                const res = applyCase(VGT_TO_CQN_EXCEPTIONS[lower], isCap, isAllUpper);
+                return { plain: res, body: res, toneChar: '', ignored: false, ambiguous: isAmbig };
             }
-            // Fallback nhẹ cho từ đơn giản
-            const map = { 'koung': 'công', 'naeng': 'năng', 'wied': 'tuyệt' };
-            if (map[lower]) {
-                const res = applyCase(map[lower], isCap);
-                return { text: res, body: res, toneChar: '', ignored: false, ambiguous: AMBIGUOUS_WORDS.has(lower) };
+
+            let w = lower;
+            let tone = 0;
+            let coda = '';
+
+            const lastChar = w[w.length - 1];
+            const beforeLast = w.slice(0, -1);
+
+            if (CONS_TONE_CHAR_MAP[lastChar] && (beforeLast.endsWith('ng') || beforeLast.endsWith('nh') || beforeLast.endsWith('m') || beforeLast.endsWith('n'))) {
+                tone = CONS_TONE_CHAR_MAP[lastChar];
+                w = beforeLast;
+            } else if (VOWEL_TONE_CHAR_MAP[lastChar] && w.length > 1) {
+                tone = VOWEL_TONE_CHAR_MAP[lastChar];
+                w = beforeLast;
             }
-            return { text: raw, body: raw, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_WORDS.has(lower) };
+
+            let initialCqn = '';
+            for (const [vgtIni, cqnIni] of INITIAL_VGT_TO_CQN) {
+                if (w.startsWith(vgtIni)) {
+                    initialCqn = cqnIni;
+                    w = w.slice(vgtIni.length);
+                    break;
+                }
+            }
+            if (!initialCqn) {
+                for (const s of ['b', 'g', 'h', 'l', 'm', 'n', 'r', 's', 't', 'v']) {
+                    if (w.startsWith(s)) {
+                        initialCqn = s;
+                        w = w.slice(s.length);
+                        break;
+                    }
+                }
+            }
+
+            if (w.endsWith('ng')) {
+                coda = 'ng'; w = w.slice(0, -2);
+            } else if (w.endsWith('nh')) {
+                coda = 'nh'; w = w.slice(0, -2);
+            } else if (w.endsWith('m') || w.endsWith('n')) {
+                coda = w[w.length - 1]; w = w.slice(0, -1);
+            } else if (w.length > 1 && STOP_VGT_TO_CQN[w[w.length - 1]]) {
+                const stop = STOP_VGT_TO_CQN[w[w.length - 1]];
+                coda = stop.coda;
+                if (tone === 0) tone = stop.tone;
+                w = w.slice(0, -1);
+            }
+
+            let vowelCqn = '';
+            const rMap = [
+                ['wie', 'uyê'], ['uei', 'uê'], ['uea', 'uơ'], ['uae', 'oă'], ['uee', 'oe'],
+                ['wi', 'uy'], ['ua', 'oa'], ['wo', 'uo'], ['ue', 'uâ'],
+                ['ae', 'ă'], ['ee', 'e'], ['ei', 'ê'], ['ou', 'ô'], ['ea', 'ơ'], ['ii', 'ư'],
+                ['ie', coda ? 'iê' : 'ia'],
+                ['uo', coda ? 'uô' : 'ua'],
+                ['ia', coda ? 'ươ' : 'ưa'],
+                ['e', 'â']
+            ];
+
+            let vr = w;
+            while (vr.length > 0) {
+                let matched = false;
+                for (const [k, v] of rMap) {
+                    if (vr.startsWith(k)) {
+                        vowelCqn += v;
+                        vr = vr.slice(k.length);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    vowelCqn += vr[0];
+                    vr = vr.slice(1);
+                }
+            }
+
+            if (initialCqn === 'c' && vowelCqn.startsWith('u')) {
+                initialCqn = 'q';
+            }
+            if (initialCqn === 'c' && (vowelCqn.startsWith('e') || vowelCqn.startsWith('ê') || vowelCqn.startsWith('i'))) {
+                initialCqn = 'k';
+            }
+            if (initialCqn === 'g' && (vowelCqn.startsWith('e') || vowelCqn.startsWith('ê') || vowelCqn.startsWith('i'))) {
+                initialCqn = 'gh';
+            }
+            if (initialCqn === 'ng' && (vowelCqn.startsWith('e') || vowelCqn.startsWith('ê') || vowelCqn.startsWith('i'))) {
+                initialCqn = 'ngh';
+            }
+
+            const result = applyCase(applyToneToCqnSyllable(initialCqn + vowelCqn + coda, tone), isCap, isAllUpper);
+            return { plain: result, body: result, toneChar: '', ignored: false, ambiguous: isAmbig };
         }
 
-        let isCQNtoVGT = true;
-        let restored = new Set();
-        let tokensMeta = [];
-        let activeIdx = -1;
-
+        // ===========================
+        // 3. RENDER, POPOVER & SỰ KIỆN
+        // ===========================
         const inputText = document.getElementById('inputText');
-        const outputBox = document.getElementById('outputBox');
+        const outputDisplay = document.getElementById('outputDisplay');
+        const charCount = document.getElementById('charCount');
+        const statsText = document.getElementById('statsText');
+        const labelFrom = document.getElementById('labelFrom');
+        const labelTo = document.getElementById('labelTo');
+        const inputHint = document.getElementById('inputHint');
+        const toggleToneColor = document.getElementById('toggleToneColor');
+        const toggleIgnoreHighlight = document.getElementById('toggleIgnoreHighlight');
+        const toggleAmbigHighlight = document.getElementById('toggleAmbigHighlight');
+        const copyFeedback = document.getElementById('copyFeedback');
         const wordPopover = document.getElementById('wordPopover');
 
-        function render() {
-            const raw = inputText.value;
-            document.getElementById('charCount').textContent = `${raw.length} ký tự`;
-            if (!raw.trim()) {
-                outputBox.innerHTML = '<span class="text-slate-400 italic">Kết quả sẽ hiển thị tại đây...</span>';
-                tokensMeta = [];
+        function processConversion(resetRestored = false) {
+            if (resetRestored) restoredIndices.clear();
+            wordPopover.style.display = 'none';
+
+            const val = inputText.value;
+            charCount.textContent = `${val.length} kí tự`;
+
+            if (!val.trim()) {
+                lastPlainOutput = '';
+                currentTokensMeta = [];
+                statsText.textContent = 'Chưa có dữ liệu';
+                outputDisplay.innerHTML = '<span class="text-slate-400 font-sans italic">Kết quả chuyển đổi sẽ hiển thị tại đây...</span>';
                 return;
             }
-            const showTone = document.getElementById('toggleToneColor').checked;
-            const showIgn = document.getElementById('toggleIgnoreHighlight').checked;
-            const showAmb = document.getElementById('toggleAmbigHighlight').checked;
 
-            // Tách riêng dấu câu . , ; : ! ? / khỏi chữ
-            const parts = raw.match(/([\p{L}\p{M}\d]+|[^\p{L}\p{M}\d]+)/gu) || [];
-            tokensMeta = [];
-            let html = [];
-            let conv = 0, ign = 0;
+            // Tách chuẩn: chữ cái/số là 1 token, mọi dấu câu (. , ; : ! ? / - ...) tách riêng
+            const tokens = val.match(/([\p{L}\p{M}\d]+|[^\p{L}\p{M}\d]+)/gu) || [];
+            currentTokensMeta = [];
+            let plainArr = [];
+            let htmlArr = [];
+            let convCount = 0, ignCount = 0, ambCount = 0;
 
-            parts.forEach((tok, idx) => {
-                if (/^[\p{L}\p{M}\d]+$/u.test(tok)) {
-                    const res = isCQNtoVGT ? convertWordCQNtoVGT(tok) : convertWordVGTtoCQN(tok);
-                    const isRest = restored.has(idx);
-                    const display = isRest ? tok : res.text;
-                    tokensMeta.push({ original: tok, converted: res.text, display });
-                    if (res.ignored) ign++; else conv++;
+            tokens.forEach((tk, idx) => {
+                if (/^[\p{L}\p{M}\d]+$/u.test(tk)) {
+                    const res = mode === 'cqn2vgt' ? convertWordCqnToVgt(tk) : convertWordVgtToCqn(tk);
+                    const isRestored = restoredIndices.has(idx);
+                    const display = isRestored ? tk : res.plain;
+
+                    currentTokensMeta.push({ original: tk, converted: res.plain, display });
+                    plainArr.push(display);
+
+                    if (res.ignored) ignCount++; else convCount++;
+                    if (res.ambiguous && !isRestored) ambCount++;
 
                     let cls = 'word-span';
-                    let inner = escapeHtml(res.text);
-                    if (isRest) { cls += ' restored-token'; inner = escapeHtml(tok); }
-                    else if (res.ignored && showIgn) cls += ' ignored-token';
-                    else {
-                        if (res.ambiguous && showAmb) cls += ' ambig-token';
-                        inner = escapeHtml(res.body) + (res.toneChar ? (showTone ? `<span class="tone-char">${res.toneChar}</span>` : res.toneChar) : '');
+                    let inner = '';
+                    if (isRestored) {
+                        cls += ' restored-token';
+                        inner = escapeHtml(tk);
+                    } else if (res.ignored) {
+                        cls += ' ignored-token';
+                        inner = escapeHtml(res.plain);
+                    } else {
+                        if (res.ambiguous) cls += ' ambig-token';
+                        inner = escapeHtml(res.body) + (res.toneChar ? `<span class="tone-mark">${escapeHtml(res.toneChar)}</span>` : '');
                     }
-                    html.push(`<span class="${cls}" data-idx="${idx}" title="${escapeHtml(tok + ' → ' + res.text)}">${inner}</span>`);
+
+                    const titleText = isRestored
+                        ? `Đang dùng gốc: "${tk}" (Dịch: "${res.plain}") — Click để dịch lại`
+                        : `"${tk}" → "${res.plain}"${res.ambiguous ? ' [Từ mơ hồ]' : ''} — Click để hồi phục`;
+
+                    htmlArr.push(`<span class="${cls}" data-idx="${idx}" title="${escapeHtml(titleText)}">${inner}</span>`);
                 } else {
-                    tokensMeta.push({ original: tok, converted: tok, display: tok });
-                    html.push(escapeHtml(tok));
+                    currentTokensMeta.push({ original: tk, converted: tk, display: tk });
+                    plainArr.push(tk);
+                    htmlArr.push(escapeHtml(tk));
                 }
             });
 
-            outputBox.innerHTML = html.join('');
-            document.getElementById('statsText').textContent = `Đã chuyển: ${conv} • Giữ nguyên: ${ign}`;
+            lastPlainOutput = plainArr.join('');
+            outputDisplay.innerHTML = htmlArr.join('');
+            statsText.textContent = `Đã chuyển: ${convCount} • Giữ nguyên: ${ignCount} • Mơ hồ: ${ambCount}`;
         }
 
-        outputBox.addEventListener('click', (e) => {
+        outputDisplay.addEventListener('click', (e) => {
             const el = e.target.closest('.word-span');
             if (!el) return;
-            activeIdx = Number(el.dataset.idx);
-            const m = tokensMeta[activeIdx];
-            if (!m || m.original === m.converted) return;
-            document.getElementById('popoverMapping').textContent = `${m.original} → ${m.converted}`;
-            document.getElementById('popoverToggleBtn').textContent = restored.has(activeIdx) ? 'Dịch lại' : 'Hồi phục';
+            const idx = Number(el.dataset.idx);
+            const meta = currentTokensMeta[idx];
+            if (!meta || meta.original === meta.converted) return;
+
+            activePopoverIdx = idx;
+            document.getElementById('popoverMapping').textContent = `${meta.original} → ${meta.converted}`;
+            document.getElementById('popoverToggleBtn').textContent = restoredIndices.has(idx) ? 'Dịch lại' : 'Hồi phục gốc';
             const r = el.getBoundingClientRect();
             wordPopover.style.display = 'block';
-            wordPopover.style.left = `${Math.min(r.left, window.innerWidth - 240)}px`;
+            wordPopover.style.left = `${Math.min(r.left, window.innerWidth - 256)}px`;
             wordPopover.style.top = `${r.bottom + 6}px`;
         });
 
         document.getElementById('popoverToggleBtn').addEventListener('click', () => {
-            if (activeIdx < 0) return;
-            if (restored.has(activeIdx)) restored.delete(activeIdx); else restored.add(activeIdx);
+            if (activePopoverIdx < 0) return;
+            if (restoredIndices.has(activePopoverIdx)) restoredIndices.delete(activePopoverIdx);
+            else restoredIndices.add(activePopoverIdx);
             wordPopover.style.display = 'none';
-            render();
-        });
-        document.getElementById('popoverCloseBtn').addEventListener('click', () => wordPopover.style.display = 'none');
-
-        document.getElementById('swapBtn').addEventListener('click', () => {
-            const plain = tokensMeta.map(t => t.display).join('');
-            isCQNtoVGT = !isCQNtoVGT;
-            document.getElementById('srcLabel').textContent = isCQNtoVGT ? 'Chữ Quốc Ngữ (CQN)' : 'Việt Giản Tự (VGT)';
-            document.getElementById('dstLabel').textContent = isCQNtoVGT ? 'Việt Giản Tự (VGT)' : 'Chữ Quốc Ngữ (CQN)';
-            if (plain) inputText.value = plain;
-            restored.clear();
-            render();
+            processConversion(false);
         });
 
-        document.getElementById('sampleBtn').addEventListener('click', () => {
-            isCQNtoVGT = true;
-            inputText.value = 'Menu tuyệt vời có công năng rõ ràng.';
-            restored.clear();
-            render();
+        document.getElementById('popoverCloseBtn').addEventListener('click', () => {
+            wordPopover.style.display = 'none';
         });
-        document.getElementById('clearBtn').addEventListener('click', () => { inputText.value = ''; restored.clear(); render(); });
-        document.getElementById('copyBtn').addEventListener('click', () => navigator.clipboard.writeText(tokensMeta.map(t=>t.display).join('')));
 
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#wordPopover') && !e.target.closest('.word-span')) {
+                wordPopover.style.display = 'none';
+            }
+        });
+
+        inputText.addEventListener('input', () => processConversion(true));
+
+        document.getElementById('btnSwap').addEventListener('click', () => {
+            mode = mode === 'cqn2vgt' ? 'vgt2cqn' : 'cqn2vgt';
+            const prevOut = lastPlainOutput;
+            if (mode === 'cqn2vgt') {
+                labelFrom.textContent = 'Chữ Quốc Ngữ';
+                labelFrom.className = 'font-semibold text-sm sm:text-base text-blue-700 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200';
+                labelTo.textContent = 'Việt Giản Tự (VGT)';
+                labelTo.className = 'font-semibold text-sm sm:text-base text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200';
+                inputHint.textContent = 'Nhập Chữ Quốc Ngữ có dấu';
+                outputDisplay.classList.add('font-mono-vgt');
+            } else {
+                labelFrom.textContent = 'Việt Giản Tự (VGT)';
+                labelFrom.className = 'font-semibold text-sm sm:text-base text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200';
+                labelTo.textContent = 'Chữ Quốc Ngữ';
+                labelTo.className = 'font-semibold text-sm sm:text-base text-blue-700 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200';
+                inputHint.textContent = 'Nhập văn bản Việt Giản Tự không dấu';
+                outputDisplay.classList.remove('font-mono-vgt');
+            }
+            inputText.value = prevOut;
+            processConversion(true);
+        });
+
+        document.getElementById('btnSample').addEventListener('click', () => {
+            mode = 'cqn2vgt';
+            labelFrom.textContent = 'Chữ Quốc Ngữ';
+            labelTo.textContent = 'Việt Giản Tự (VGT)';
+            outputDisplay.classList.add('font-mono-vgt');
+            inputText.value = SAMPLE_CQN;
+            processConversion(true);
+        });
+
+        document.getElementById('btnSampleEdge').addEventListener('click', () => {
+            mode = 'cqn2vgt';
+            labelFrom.textContent = 'Chữ Quốc Ngữ';
+            labelTo.textContent = 'Việt Giản Tự (VGT)';
+            outputDisplay.classList.add('font-mono-vgt');
+            inputText.value = SAMPLE_EDGE;
+            processConversion(true);
+        });
+
+        document.getElementById('btnClear').addEventListener('click', () => {
+            inputText.value = '';
+            processConversion(true);
+            inputText.focus();
+        });
+
+        document.getElementById('btnCopy').addEventListener('click', () => {
+            if (!lastPlainOutput) return;
+            navigator.clipboard.writeText(lastPlainOutput).then(() => {
+                copyFeedback.classList.remove('opacity-0');
+                setTimeout(() => copyFeedback.classList.add('opacity-0'), 2000);
+            }).catch(() => {});
+        });
+
+        toggleToneColor.addEventListener('change', (e) => {
+            outputDisplay.classList.toggle('tone-hidden', !e.target.checked);
+        });
+        toggleIgnoreHighlight.addEventListener('change', (e) => {
+            outputDisplay.classList.toggle('ignored-hidden', !e.target.checked);
+        });
+        toggleAmbigHighlight.addEventListener('change', (e) => {
+            outputDisplay.classList.toggle('ambig-hidden', !e.target.checked);
+        });
+
+        // Tabs tra cứu quy tắc
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'text-blue-600'));
-                btn.classList.add('active');
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-white', 'text-blue-600', 'border-t', 'border-x', 'border-slate-200', '-mb-px', 'font-semibold');
+                    b.classList.add('text-slate-600', 'font-medium');
+                });
+                btn.classList.add('active', 'bg-white', 'text-blue-600', 'border-t', 'border-x', 'border-slate-200', '-mb-px', 'font-semibold');
+                btn.classList.remove('text-slate-600', 'font-medium');
+
                 document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-                document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+                document.getElementById(btn.dataset.tab).classList.remove('hidden');
             });
         });
 
-        ['inputText','toggleToneColor','toggleIgnoreHighlight','toggleAmbigHighlight'].forEach(id => {
-            document.getElementById(id).addEventListener(id === 'inputText' ? 'input' : 'change', () => {
-                if (id === 'inputText') restored.clear();
-                render();
-            });
-        });
-
-        render();
+        inputText.value = SAMPLE_CQN;
+        processConversion(true);
     </script>
 </body>
 </html>
