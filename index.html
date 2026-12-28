@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v4.1 - Restored v3.1 Filter)</title>
+    <title>CQN ⇔ VGT Âm Vị Converter (v4.2 - Full Fix & All Samples)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .tone-char { color: #94a3b8; font-weight: 700; }
@@ -42,10 +42,10 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
                     Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded align-middle ml-1">v4.1</span>
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.2</span>
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Khôi phục bộ lọc ngoại ngữ v3.1 • Tách dấu câu sạch • Cảnh báo từ mơ hồ • Hover xem gốc • Click hồi phục
+                    Sửa dấu <code class="bg-slate-200 px-1 rounded">oai/uoi</code> • Vần <code class="bg-slate-200 px-1 rounded">ương</code> không thanh • <code class="bg-slate-200 px-1 rounded">twied/twis/yiing/qeer</code> • <code class="bg-slate-200 px-1 rounded">Menu → mận</code> (cảnh báo mơ hồ) • Nạp full mẫu v1.0 → v4.2
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@
                 <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
             </div>
             <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp mẫu XAML / Compose</button>
+                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.2)</button>
                 <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium transition">Xóa</button>
                 <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Sao chép kết quả</button>
             </div>
@@ -82,14 +82,14 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
             <div class="flex flex-col">
-                <textarea id="inputText" rows="12" placeholder="Nhập hoặc dán văn bản tiếng Việt / VGT tại đây..." class="w-full h-72 p-4 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none resize-none text-sm leading-relaxed bg-white shadow-sm"></textarea>
+                <textarea id="inputText" rows="14" placeholder="Nhập hoặc dán văn bản tiếng Việt / VGT tại đây..." class="w-full h-80 p-4 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none resize-none text-sm leading-relaxed bg-white shadow-sm"></textarea>
                 <div class="text-xs text-slate-500 mt-1.5 flex justify-between px-1">
                     <span id="charCount">0 ký tự</span>
                     <span>Giữ nguyên @Composable, C#, .xaml, CamelCase &amp; từ Anh</span>
                 </div>
             </div>
             <div class="flex flex-col">
-                <div id="outputBox" class="output-box w-full h-72 p-4 rounded-xl border border-slate-300 bg-white shadow-sm overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap break-words vgt-font"></div>
+                <div id="outputBox" class="output-box w-full h-80 p-4 rounded-xl border border-slate-300 bg-white shadow-sm overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap break-words vgt-font"></div>
                 <div class="text-xs text-slate-500 mt-1.5 flex justify-between px-1">
                     <span id="statsText">Chưa có dữ liệu</span>
                     <span class="text-slate-400">Hover xem ánh xạ • Click hồi phục từ gốc</span>
@@ -136,9 +136,10 @@
                 </div>
             </div>
             <div id="tab-extra" class="hidden text-sm text-slate-600 space-y-2">
-                <p>• <strong>Khôi phục bộ lọc v3.1:</strong> Kết hợp từ điển thuật ngữ, hậu tố tiếng Anh và kiểm tra cấu trúc âm tiết tiếng Việt trước khi dịch CQN → VGT.</p>
-                <p>• <strong>Dịch ngược VGT → CQN:</strong> Mang tính ước lượng do mất thông tin (c/k/q, i/y, âm đầu trùng); nên dùng cảnh báo từ mơ hồ + click hồi phục.</p>
-                <p>• <strong>Cụm ngoại lệ:</strong> <code>tuyệt ↔ twied</code>, <code>công năng ↔ koung naeng</code>, <code>Menu</code> giữ nguyên.</p>
+                <p>• <strong>Đặt dấu thanh tiếng Việt (v4.2):</strong> Với tổ hợp 3 nguyên âm có âm đệm <code>o/u</code> như <code>oai</code>, <code>oay</code>, dấu thanh đặt ở <strong>nguyên âm giữa (<code>a</code>)</strong>: <code>ngoài</code>, <code>ngoại</code> (tránh đặt sai thành <code>ngòai</code>, <code>ngọai</code>).</p>
+                <p>• <strong>Phân tách <code>iang</code> không thanh điệu (v4.2):</strong> Không cho phép chữ <code>g</code> cuối của <code>ng</code> bị nuốt bởi bộ bắt phụ âm tắc (<code>stopMatch</code>). Do đó <code>fiang → phương</code>, <code>tiang → tương</code>, <code>fiange → phường</code>, <code>tiangu → tượng</code>.</p>
+                <p>• <strong>Hậu tố &amp; ngoại lệ khóa cứng:</strong> <code>tuyệt ↔ twied</code>, <code>túy ↔ twis</code>, <code>nhưng ↔ yiing</code>, <code>thẻ ↔ qeer</code>, <code>xung ↔ chung</code>, <code>công năng ↔ koung naeng</code>, <code>Menu ↔ mận</code> (cảnh báo mơ hồ để click hồi phục khi cần).</p>
+                <p>• <strong>Bộ lọc v3.1:</strong> Tách dấu câu rời khỏi từ trước khi highlight xanh; nhận diện từ tiếng Anh / lập trình (<code>Compose</code>, <code>Apple</code>, <code>Data</code>, <code>node</code>, <code>source</code>, <code>code</code>, <code>boilerplate</code>, <code>else</code>, <code>reactive</code>, <code>type</code>, <code>@Composable</code>...).</p>
             </div>
         </section>
 
@@ -189,11 +190,11 @@
         };
 
         const CQN_PHRASE_TO_VGT = { 'công năng': 'koung naeng', 'tuyệt': 'twied' };
-        const VGT_PHRASE_TO_CQN = { 'koung naeng': 'công năng', 'twied': 'tuyệt', 'wied': 'tuyệt', 'menu': 'Menu' };
+        const VGT_PHRASE_TO_CQN = { 'koung naeng': 'công năng', 'twied': 'tuyệt', 'wied': 'tuyệt' };
 
         const VIET_CHARS_REGEX = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;
 
-        // Khôi phục đầy đủ từ điển thuật ngữ & tiếng Anh của v3.1
+        // Bộ lọc từ điển thuật ngữ & tiếng Anh (giữ Menu ra ngoài để dịch ngược thành 'mận' + cảnh báo mơ hồ)
         const ENGLISH_STRICT_SET = new Set([
             'if', 'else', 'for', 'while', 'return', 'var', 'let', 'const', 'class', 'struct',
             'code', 'node', 'data', 'state', 'view', 'views', 'tool', 'tools', 'file', 'files',
@@ -202,7 +203,7 @@
             'boilerplate', 'type', 'safe', 'composable', 'source', 'generator', 'designer',
             'component', 'target', 'registry', 'script', 'batch', 'shortcut', 'taskbar', 'windows',
             'app', 'apps', 'icon', 'gui', 'xml', 'xaml', 'ui', 'api', 'id', 'html', 'css', 'json',
-            'menu', 'exe', 'bat', 'cmd'
+            'exe', 'bat', 'cmd'
         ]);
 
         const AMBIGUOUS_VGT_WORDS = new Set([
@@ -221,7 +222,9 @@
             'yiing': 'nhưng', 'qeer': 'thẻ', 'qoung': 'thông', 'pung': 'trung',
             'twis': 'túy', 'deir': 'đẩy', 'ieus': 'yếu', 'iei': 'yếu',
             'kei': 'cây', 'zei': 'dây', 'qai': 'thay', 'ngai': 'ngay', 'wai': 'ngay',
-            'menu': 'Menu'
+            'chung': 'xung', 'dei': 'đê', 'menu': 'mận',
+            'wuaih': 'ngoài', 'wuaiv': 'ngoại',
+            'fiang': 'phương', 'fiange': 'phường', 'tiang': 'tương', 'tiangu': 'tượng'
         };
 
         function escapeHtml(text) {
@@ -243,6 +246,7 @@
             return { base: base.normalize('NFC'), tone };
         }
 
+        // Sửa lỗi đặt dấu thanh (v4.2): oai/oay/uay -> đặt dấu lên nguyên âm giữa (a)
         function applyToneToCQN(vowelPart, tone) {
             if (!tone) return vowelPart;
             const toneMarkChar = Object.keys(TONE_MARKS).find(k => TONE_MARKS[k] === tone);
@@ -257,7 +261,13 @@
             if (targetIdx === -1) {
                 const vowels = [...vowelPart].map((c, i) => 'aeiouy'.includes(c.toLowerCase()) ? i : -1).filter(i => i !== -1);
                 if (vowels.length === 0) return vowelPart;
-                targetIdx = vowels.length === 1 ? vowels[0] : (/^(oa|oe|uy)$/i.test(vLower) ? vowels[1] : vowels[0]);
+                if (vowels.length === 1) {
+                    targetIdx = vowels[0];
+                } else if (vowels.length === 2) {
+                    targetIdx = /^(oa|oe|uy)$/i.test(vLower) ? vowels[1] : vowels[0];
+                } else {
+                    targetIdx = vowels[1]; // 3 nguyên âm (VD: oai -> a, uây -> â)
+                }
             }
             const chars = [...vowelPart];
             chars[targetIdx] = (chars[targetIdx] + toneMarkChar).normalize('NFC');
@@ -372,7 +382,6 @@
 
         function convertWordVGTtoCQN(rawWord) {
             const lower = rawWord.toLowerCase();
-            if (lower === 'menu') return { text: 'Menu', body: 'Menu', toneChar: '', ignored: true, ambiguous: true };
             if (shouldIgnoreVGT(rawWord)) {
                 return { text: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
             }
@@ -392,12 +401,16 @@
 
             let tone = 0, coda = '', vowelPart = rest;
             const consToneMatch = rest.match(/^(.*?)(ng|nh|m|n)([eaiou])$/);
-            const stopMatch = rest.match(/^(.*?)([kjcgpbtd])$/);
             const consPlainMatch = rest.match(/^(.*?)(ng|nh|m|n)$/);
+            const stopMatch = rest.match(/^(.*?)([kjcgpbtd])$/);
             const openToneMatch = rest.match(/^(.*?)([hsrxv])$/);
 
+            // ƯU TIÊN 1: Phụ âm vang + dấu thanh (VD: fiange -> fiang + e)
+            // ƯU TIÊN 2: Phụ âm vang KHÔNG dấu thanh (VD: fiang -> fia + ng, TRÁNH bị stopMatch cắt chữ 'g')
             if (consToneMatch && consToneMatch[1].length > 0) {
                 vowelPart = consToneMatch[1]; coda = consToneMatch[2]; tone = TONE_CONSONANT.indexOf(consToneMatch[3]);
+            } else if (consPlainMatch && consPlainMatch[1].length > 0) {
+                vowelPart = consPlainMatch[1]; coda = consPlainMatch[2]; tone = 0;
             } else if (stopMatch && stopMatch[1].length > 0) {
                 vowelPart = stopMatch[1];
                 const sc = stopMatch[2];
@@ -409,8 +422,6 @@
                 else if (sc === 'b') { coda = 'p'; tone = 5; }
                 else if (sc === 't') { coda = 't'; tone = 2; }
                 else if (sc === 'd') { coda = 't'; tone = 5; }
-            } else if (consPlainMatch && consPlainMatch[1].length > 0) {
-                vowelPart = consPlainMatch[1]; coda = consPlainMatch[2]; tone = 0;
             } else if (openToneMatch && openToneMatch[1].length > 0) {
                 vowelPart = openToneMatch[1]; coda = ''; tone = TONE_VOWEL_OPEN.indexOf(openToneMatch[2]);
             }
@@ -568,7 +579,7 @@
             outputBox.innerHTML = htmlParts.join('');
             statsText.textContent = `Đã chuyển: ${convertedCount} • Giữ nguyên: ${ignoredCount} • Mơ hồ: ${ambigCount}`;
             debugSummary.textContent = `Mode: ${isCQNtoVGT ? 'CQN -> VGT' : 'VGT -> CQN'} | Converted: ${convertedCount} | Ignored: ${ignoredCount} | Ambiguous: ${ambigCount}`;
-            debugLog.textContent = logs.slice(0, 80).join('\n');
+            debugLog.textContent = logs.slice(0, 120).join('\n');
         }
 
         outputBox.addEventListener('click', (e) => {
@@ -618,12 +629,26 @@
             processText(true);
         });
 
+        // Nạp tất cả mẫu từ v1.0 đến v4.2
         sampleBtn.addEventListener('click', () => {
             isCQNtoVGT = true;
             srcLabel.textContent = 'Chữ Quốc Ngữ (CQN)';
             dstLabel.textContent = 'Việt Giản Tự (VGT)';
             outputBox.classList.add('vgt-font');
-            inputText.value = 'Jetpack Compose, Apple, Data, node, source, code, boilerplate, else, reactive, type, @Composable, công năng tuyệt vời, Menu.';
+            inputText.value = [
+                '=== MẪU v1.0 (Văn xuôi & Nhập thanh) ===',
+                'Buổi sáng ở làng quê rất yên bình. Ánh nắng nhẹ chiếu qua kẽ lá, làm những giọt sương sớm lấp lánh như ngọc. Tiếng chim hót ríu rít trên cành cây cao, gọi ngày mới bắt đầu. Người dân thong thả đi ra đồng, chuẩn bị cho một vụ mùa bội thu.',
+                '',
+                '=== MẪU v2.0 (Windows / Taskbar / Mã lệnh) ===',
+                'Windows chặn ghim trực tiếp .bat (và cả shortcut trỏ thẳng tới .bat ở nhiều bản Windows 10/11) lên Taskbar vì lý do bảo mật: Taskbar của Windows được thiết kế để quản lý ứng dụng/cửa sổ có giao diện (GUI) gắn với AppUserModelID, trong khi file batch là script chạy qua cmd.exe — nếu cho ghim tùy tiện, mã độc có thể ngụy trang thành icon quen thuộc trên thanh tác vụ. Với file move_html.bat bạn vừa tạo, cách lách sạch nhất (không cần sửa registry hay cài app nặng) là đặt cmd.exe làm target của shortcut.',
+                '',
+                '=== MẪU v3.0 (XAML / Compose / SwiftUI & Từ giữ nguyên) ===',
+                'XAML (WPF / .NET MAUI), Jetpack Compose (Android / Kotlin Multiplatform), và SwiftUI (Apple) đều hướng tới UI khai báo. Điểm yếu: Nếu không kỷ luật tách state/holder, logic UI dễ rò vào hàm @Composable hoặc View. Điểm mạnh: Ít boilerplate hơn cho UI động, type-safe ngay từ lúc gõ, refactor/tìm kiếm/chia component tự nhiên như code thường (Data, node, source, else, reactive).',
+                '',
+                '=== MẪU v4.0 - v4.2 (Các ca đặc biệt cần kiểm thử) ===',
+                'ngoài, ngoại, tuyệt đối, đê / đây, đẩy bật Menu nhanh, túy, xung đột vần, nhưng, thẻ, công năng tuyệt vời.',
+                'phương pháp, phường, tương đối, tượng.'
+            ].join('\n');
             processText(true);
         });
 
