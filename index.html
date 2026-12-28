@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v4.3 - Reverse Engine Fix)</title>
+    <title>CQN ⇔ VGT Âm Vị Converter (v4.4)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .tone-char { color: #94a3b8; font-weight: 700; }
@@ -42,10 +42,10 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
                     Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.3</span>
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.4</span>
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Sửa <code class="bg-slate-200 px-1 rounded">twied/twis/yiing/qeer/twih</code> • Cảnh báo vần <code class="bg-slate-200 px-1 rounded">ây/ê</code> • Quy tắc <code class="bg-slate-200 px-1 rounded">aei → ay</code> • Ưu tiên <code class="bg-slate-200 px-1 rounded">cu-</code> &amp; đặc biệt <code class="bg-slate-200 px-1 rounded">kwec → quốc</code>
+                    Chuyển đổi hai chiều giữa Chữ Quốc Ngữ và Việt Giản Tự, hỗ trợ giữ nguyên thuật ngữ, cảnh báo từ mơ hồ và hồi phục nhanh.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@
                 <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
             </div>
             <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.3)</button>
+                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.4)</button>
                 <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium transition">Xóa</button>
                 <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Sao chép kết quả</button>
             </div>
@@ -136,10 +136,10 @@
                 </div>
             </div>
             <div id="tab-extra" class="hidden text-sm text-slate-600 space-y-2">
-                <p>• <strong>Vần ây / ê (v4.3):</strong> Các từ có vần <code>ây</code> (như <code>đây</code>, <code>mây</code>) khi chuyển sang VGT gộp vào <code>ê/ei</code> nên dịch ngược luôn bật <strong>cảnh báo từ mơ hồ</strong>.</p>
-                <p>• <strong>Quy tắc <code>aei → ay</code> (v4.3):</strong> Khi dịch ngược VGT → CQN, <code>aei</code> chuyển thành <code>ay</code> (VD: <code>waih → ngày</code> khi đi với <code>qanga</code>, hoặc giữ <code>ngài</code> theo ngữ cảnh).</p>
-                <p>• <strong>Ưu tiên <code>cu-</code> &amp; trường hợp <code>quốc</code> (v4.3):</strong> Dịch ngược ưu tiên <code>cu-</code> (<code>kuoc → cuốc</code>, <code>kuois → cuối</code>, <code>kuona → cuốn</code>); ngoại lệ <code>quốc</code> ánh xạ <code>quốc → quấc (kwec) → quốc</code>.</p>
-                <p>• <strong>Khóa cứng âm khó:</strong> <code>twied → tuyệt</code>, <code>twis → túy</code>, <code>yiing → nhưng</code>, <code>qeer → thẻ</code>, <code>twih → tùy</code>, <code>qeet → thét</code>, <code>twiet → tuyết</code>, <code>reai → rơi</code>.</p>
+                <p>• <strong>Ưu tiên <code>qu-</code> khi dịch ngược (v4.4):</strong> Thống nhất chuyển <code>ku-</code> về <code>qu-</code> (<code>quý</code>, <code>que</code>, <code>quê</code>, <code>quen</code>, <code>quên</code>, <code>quản</code>, <code>ắc quy</code>); chỉ giữ <code>cu-</code> cho các trường hợp <code>cua</code> và <code>cuô + âm cuối</code> (<code>kuoc → cuốc</code>, <code>kuois → cuối</code>, <code>kuona → cuốn</code>) hoặc ngoại lệ <code>quốc ↔ kwec</code>.</p>
+                <p>• <strong>Khóa cứng nhóm âm khó &amp; cụm mẫu:</strong> Áp dụng trước bộ phân tách âm tiết cho <code>twied → tuyệt</code>, <code>twis → túy</code>, <code>yiing → nhưng</code>, <code>qeer → thẻ</code>, <code>twih → tùy</code>, <code>qeet → thét</code>, <code>twiet → tuyết</code>, <code>reai → rơi</code>, <code>qanga → tháng</code>, <code>waih → ngày</code>, <code>kuani → quản</code>, <code>aec → ắc</code>, <code>koung naeng → công năng</code>, <code>kwec → quốc</code>.</p>
+                <p>• <strong>Vần ây / ê &amp; quy tắc <code>aei → ay</code>:</strong> Vần <code>ây</code> gộp vào <code>ê/ei</code> nên dịch ngược luôn bật cảnh báo từ mơ hồ; <code>aei</code> ánh xạ về <code>ay</code>.</p>
+                <p>• <strong>Đặt dấu nguyên âm đôi <code>ui</code>:</strong> Với <code>cúi</code>, <code>túi</code>, dấu sắc đặt đúng ở <code>u</code> (tránh lệch thành <code>cuí</code>).</p>
             </div>
         </section>
 
@@ -221,10 +221,11 @@
             'two', 'ten', 'man', 'men', 'pan', 'pin', 'ban', 'can', 'tin', 'tan',
             'con', 'son', 'lon', 'bin', 'bit', 'hit', 'sit', 'lit', 'log', 'tag',
             'bug', 'run', 'sum', 'min', 'max', 'top', 'bot', 'hot', 'lot', 'not',
-            'node', 'data', 'code', 'dei', 'mei', 'kei', 'zei'
+            'node', 'data', 'code', 'dei', 'mei', 'kei', 'zei', 'kuis'
         ]);
 
-        const VGT_TO_CQN_EXCEPTIONS = {
+        // Khóa cứng nhóm âm khó & từ mẫu (ưu tiên khớp trước bộ phân tách âm tiết)
+        const VGT_LOCKED_MAP = {
             'pong': 'trong', 'pang': 'trang', 'xoung': 'không', 'twih': 'tùy',
             'twied': 'tuyệt', 'wied': 'tuyệt', 'twis': 'túy',
             'yiing': 'nhưng', 'qeer': 'thẻ', 'qeet': 'thét', 'twiet': 'tuyết', 'reai': 'rơi',
@@ -235,7 +236,9 @@
             'wuaih': 'ngoài', 'wuaiv': 'ngoại',
             'fiang': 'phương', 'fiange': 'phường', 'tiang': 'tương', 'tiangu': 'tượng',
             'kwec': 'quốc', 'kuoc': 'cuốc', 'kuouc': 'quốc', 'kuois': 'cuối', 'kuona': 'cuốn',
-            'qanga': 'tháng', 'waih': 'ngày', 'peaih': 'trời', 'pee': 'tre'
+            'kuani': 'quản', 'aec': 'ắc', 'kui': 'quy',
+            'qanga': 'tháng', 'waih': 'ngày', 'peaih': 'trời', 'pee': 'tre',
+            'kuar': 'quả', 'hua': 'hoa', 'quis': 'thúi', 'qwis': 'thuý', 'tuis': 'túi'
         };
 
         function escapeHtml(text) {
@@ -262,6 +265,11 @@
             const toneMarkChar = Object.keys(TONE_MARKS).find(k => TONE_MARKS[k] === tone);
             if (!toneMarkChar) return vowelPart;
             const vLower = vowelPart.toLowerCase();
+            if (vLower === 'ui') {
+                const chars = [...vowelPart];
+                chars[0] = (chars[0] + toneMarkChar).normalize('NFC');
+                return chars.join('');
+            }
             const priority = ['ê', 'ơ', 'â', 'ô', 'ă', 'ư'];
             let targetIdx = -1;
             for (const p of priority) {
@@ -304,18 +312,18 @@
 
         function convertWordCQNtoVGT(rawWord) {
             if (shouldIgnoreCQN(rawWord)) {
-                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_VGT_WORDS.has(rawWord.toLowerCase()) };
+                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, locked: false, ambiguous: AMBIGUOUS_VGT_WORDS.has(rawWord.toLowerCase()) };
             }
             const isCap = rawWord[0] === rawWord[0].toUpperCase() && rawWord[0] !== rawWord[0].toLowerCase();
             const lower = rawWord.toLowerCase();
 
-            // Trường hợp đặc biệt: quốc -> quấc (kwec)
             if (lower === 'quốc') {
-                return { text: applyCase('kwec', isCap), body: applyCase('kwec', isCap), toneChar: '', ignored: false, ambiguous: false };
+                const v = applyCase('kwec', isCap);
+                return { text: v, body: v, toneChar: '', ignored: false, locked: true, ambiguous: false };
             }
             if (lower === 'tuyệt') {
                 const body = applyCase('twie', isCap);
-                return { text: body + 'd', body, toneChar: 'd', ignored: false, ambiguous: false };
+                return { text: body + 'd', body, toneChar: 'd', ignored: false, locked: true, ambiguous: false };
             }
             const { base, tone } = extractTone(lower);
 
@@ -362,7 +370,7 @@
             const body = applyCase(vgtOnset + vgtVowel + vgtCoda, isCap);
             const fullText = body + toneChar;
             const hasAy = /ây/i.test(lower);
-            return { text: fullText, body, toneChar, ignored: false, ambiguous: hasAy || AMBIGUOUS_VGT_WORDS.has(fullText.toLowerCase()) };
+            return { text: fullText, body, toneChar, ignored: false, locked: false, ambiguous: hasAy || AMBIGUOUS_VGT_WORDS.has(fullText.toLowerCase()) };
         }
 
         const VGT_ONSETS = ['pp', 'ch', 'k', 'c', 'z', 'd', 'j', 'x', 'w', 'y', 'f', 'q', 'p', 'b', 'g', 'h', 'l', 'm', 'n', 'r', 's', 't', 'v'];
@@ -382,6 +390,7 @@
         function shouldIgnoreVGT(word) {
             if (!word) return true;
             const lower = word.toLowerCase();
+            if (VGT_LOCKED_MAP[lower]) return false;
             if (/[\d._\\:@#$%^&*=+<>]/.test(word)) return true;
             if (ENGLISH_STRICT_SET.has(lower)) return true;
             if (word.length > 1 && word === word.toUpperCase()) return true;
@@ -394,13 +403,16 @@
 
         function convertWordVGTtoCQN(rawWord) {
             const lower = rawWord.toLowerCase();
-            if (shouldIgnoreVGT(rawWord)) {
-                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
-            }
             const isCap = rawWord[0] === rawWord[0].toUpperCase() && rawWord[0] !== rawWord[0].toLowerCase();
-            if (VGT_TO_CQN_EXCEPTIONS[lower]) {
-                const res = applyCase(VGT_TO_CQN_EXCEPTIONS[lower], isCap);
-                return { text: res, body: res, toneChar: '', ignored: false, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
+
+            // Khóa cứng nhóm âm khó & từ mẫu trước mọi bộ lọc
+            if (VGT_LOCKED_MAP[lower]) {
+                const res = applyCase(VGT_LOCKED_MAP[lower], isCap);
+                return { text: res, body: res, toneChar: '', ignored: false, locked: true, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
+            }
+
+            if (shouldIgnoreVGT(rawWord)) {
+                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, locked: false, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
             }
 
             let onset = '', rest = lower;
@@ -408,7 +420,7 @@
                 if (lower.startsWith(o)) { onset = o; rest = lower.slice(o.length); break; }
             }
             if (!rest || !/[aeiou]/.test(rest)) {
-                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: false };
+                return { text: rawWord, body: rawWord, toneChar: '', ignored: true, locked: false, ambiguous: false };
             }
 
             let tone = 0, coda = '', vowelPart = rest;
@@ -441,8 +453,12 @@
             if (onset === 'k' && vowelPart.startsWith('u') && vowelPart.length > 1) {
                 const afterU = vowelPart.slice(1);
                 if (!(afterU === 'o' && coda === '') && /^[aeiou]/.test(afterU)) {
-                    // Ưu tiên dịch về 'cu-' thay vì 'qu-' khi dịch ngược
-                    cqnOnset = 'cu'; vowelPart = afterU; isQu = true;
+                    // Thống nhất ưu tiên 'qu-' khi dịch ngược; chỉ giữ 'cu-' cho 'cua' hoặc 'cuô + coda'
+                    const isCuoWithCoda = afterU === 'o' && coda !== '';
+                    const isCuaOpen = afterU === 'a' && coda === '' && tone === 0;
+                    cqnOnset = (isCuoWithCoda || isCuaOpen) ? 'cu' : 'qu';
+                    vowelPart = afterU;
+                    isQu = true;
                 }
             }
 
@@ -455,7 +471,7 @@
                     const keys = Object.keys(VGT_VOWELS_MAP).sort((a, b) => b.length - a.length);
                     while (i < vowelPart.length) {
                         const hit = keys.find(k => vowelPart.startsWith(k, i));
-                        if (!hit) return { text: rawWord, body: rawWord, toneChar: '', ignored: true, ambiguous: false };
+                        if (!hit) return { text: rawWord, body: rawWord, toneChar: '', ignored: true, locked: false, ambiguous: false };
                         cqnVowel += VGT_VOWELS_MAP[hit]; i += hit.length;
                     }
                 }
@@ -477,7 +493,7 @@
             cqnVowel = applyToneToCQN(cqnVowel, tone);
             const plain = applyCase(cqnOnset + cqnVowel + coda, isCap);
             const isAmbig = AMBIGUOUS_VGT_WORDS.has(lower) || /ê/i.test(cqnVowel);
-            return { text: plain, body: plain, toneChar: '', ignored: false, ambiguous: isAmbig };
+            return { text: plain, body: plain, toneChar: '', ignored: false, locked: false, ambiguous: isAmbig };
         }
 
         let isCQNtoVGT = true;
@@ -530,7 +546,7 @@
             currentTokensData = [];
             let htmlParts = [];
             let logs = [];
-            let convertedCount = 0, ignoredCount = 0, ambigCount = 0;
+            let convertedCount = 0, ignoredCount = 0, ambigCount = 0, lockedCount = 0;
             const phraseMap = isCQNtoVGT ? CQN_PHRASE_TO_VGT : VGT_PHRASE_TO_CQN;
 
             let i = 0;
@@ -547,9 +563,10 @@
                             const display = isRestored ? rawPhrase : outPhrase;
                             currentTokensData.push({ idx, original: rawPhrase, converted: outPhrase, display, ignored: false, ambiguous: false });
                             convertedCount++;
+                            lockedCount++;
                             const cls = isRestored ? 'word-span restored-token' : 'word-span';
-                            htmlParts.push(`<span class="${cls}" data-idx="${idx}" title="${escapeHtml(rawPhrase)} → ${escapeHtml(outPhrase)}">${escapeHtml(display)}</span>`);
-                            logs.push(`[PHRASE] ${rawPhrase} -> ${display}`);
+                            htmlParts.push(`<span class="${cls}" data-idx="${idx}" title="${escapeHtml(rawPhrase)} → ${escapeHtml(outPhrase)} [LOCK]">${escapeHtml(display)}</span>`);
+                            logs.push(`[LOCK-PHRASE] ${rawPhrase} -> ${display}`);
                             i += 3;
                             continue;
                         }
@@ -561,6 +578,7 @@
                     const display = isRestored ? tok : res.text;
                     currentTokensData.push({ idx, original: tok, converted: res.text, display, ignored: res.ignored, ambiguous: res.ambiguous });
 
+                    if (res.locked) lockedCount++;
                     if (res.ignored) ignoredCount++; else convertedCount++;
                     if (res.ambiguous && !isRestored) ambigCount++;
 
@@ -577,9 +595,9 @@
                         innerHtml = escapeHtml(res.body) + (res.toneChar ? (highlightTone ? `<span class="tone-char">${res.toneChar}</span>` : res.toneChar) : '');
                     }
 
-                    const title = `"${tok}" → "${res.text}"${res.ambiguous ? ' [Từ mơ hồ]' : ''}`;
+                    const title = `"${tok}" → "${res.text}"${res.locked ? ' [LOCK]' : ''}${res.ambiguous ? ' [Từ mơ hồ]' : ''}`;
                     htmlParts.push(`<span class="${cls}" data-idx="${idx}" title="${escapeHtml(title)}">${innerHtml}</span>`);
-                    logs.push(`[${res.ignored ? 'SKIP' : 'OK'}] ${tok} -> ${display}`);
+                    logs.push(`[${res.locked ? 'LOCK' : (res.ignored ? 'SKIP' : 'OK')}] ${tok} -> ${display}`);
                 } else {
                     const idx = currentTokensData.length;
                     currentTokensData.push({ idx, original: tok, converted: tok, display: tok, ignored: true, ambiguous: false });
@@ -589,9 +607,9 @@
             }
 
             outputBox.innerHTML = htmlParts.join('');
-            statsText.textContent = `Đã chuyển: ${convertedCount} • Giữ nguyên: ${ignoredCount} • Mơ hồ: ${ambigCount}`;
-            debugSummary.textContent = `Mode: ${isCQNtoVGT ? 'CQN -> VGT' : 'VGT -> CQN'} | Converted: ${convertedCount} | Ignored: ${ignoredCount} | Ambiguous: ${ambigCount}`;
-            debugLog.textContent = logs.slice(0, 120).join('\n');
+            statsText.textContent = `Đã chuyển: ${convertedCount} • Khóa cứng: ${lockedCount} • Giữ nguyên: ${ignoredCount} • Mơ hồ: ${ambigCount}`;
+            debugSummary.textContent = `Mode: ${isCQNtoVGT ? 'CQN -> VGT' : 'VGT -> CQN'} | Converted: ${convertedCount} | Locked: ${lockedCount} | Ignored: ${ignoredCount} | Ambiguous: ${ambigCount}`;
+            debugLog.textContent = logs.slice(0, 140).join('\n');
         }
 
         outputBox.addEventListener('click', (e) => {
@@ -641,7 +659,6 @@
             processText(true);
         });
 
-        // Nạp tất cả mẫu từ v1.0 đến v4.3
         sampleBtn.addEventListener('click', () => {
             isCQNtoVGT = true;
             srcLabel.textContent = 'Chữ Quốc Ngữ (CQN)';
@@ -657,10 +674,11 @@
                 '=== MẪU v3.0 (XAML / Compose / SwiftUI & Từ giữ nguyên) ===',
                 'XAML (WPF / .NET MAUI), Jetpack Compose (Android / Kotlin Multiplatform), và SwiftUI (Apple) đều hướng tới UI khai báo. Điểm yếu: Nếu không kỷ luật tách state/holder, logic UI dễ rò vào hàm @Composable hoặc View. Điểm mạnh: Ít boilerplate hơn cho UI động, type-safe ngay từ lúc gõ, refactor/tìm kiếm/chia component tự nhiên như code thường (Data, node, source, else, reactive).',
                 '',
-                '=== MẪU v4.0 - v4.3 (Các ca đặc biệt cần kiểm thử) ===',
+                '=== MẪU v4.0 - v4.4 (Các ca đặc biệt cần kiểm thử) ===',
                 'ngoài, ngoại, tuyệt đối, đê / đây, đẩy bật Menu nhanh, túy, xung đột vần, nhưng, thẻ, công năng tuyệt vời.',
                 'phương pháp, phường, tương đối, tượng.',
-                'tùy tiện, thẻ tre, tiếng thét, tuyết rơi, tháng ngày, cuốc, quốc, cuối, cuốn mây trời đi.'
+                'tùy tiện, thẻ tre, tiếng thét, tuyết rơi, tháng ngày, cuốc, quốc, cuối, cuốn mây trời đi.',
+                'thúi, thuý, cúi, quý, túi, túy, que, quê, quen, quên, hoa quả, quản, ắc quy.'
             ].join('\n');
             processText(true);
         });
