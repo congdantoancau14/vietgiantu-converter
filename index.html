@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CQN ⇔ VGT Âm Vị Converter (v4.31)</title>
+    <title>CQN ⇔ VGT Âm Vị Converter (v4.32)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -89,7 +89,7 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900">
                     Công Cụ Chuyển Đổi <span class="text-blue-600">CQN ⇔ VGT</span>
-                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.31</span>
+                    <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded align-middle ml-1">v4.32</span>
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
                     Chuyển đổi hai chiều giữa Chữ Quốc Ngữ và Việt Giản Tự, hỗ trợ giữ nguyên thuật ngữ, cảnh báo từ mơ hồ và hồi phục nhanh.
@@ -125,7 +125,7 @@
                 <span id="dstLabel" class="font-semibold text-sm px-3 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Việt Giản Tự (VGT)</span>
             </div>
             <div class="flex items-center gap-2">
-                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.31)</button>
+                <button id="sampleBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-medium transition">Nạp tất cả mẫu (v1.0 → v4.32)</button>
                 <button id="clearBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-sm font-medium transition">Xóa</button>
                 <button id="copyBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Sao chép kết quả</button>
                 <button id="openPreviewBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">Xem trước / In / Xuất ảnh</button>
@@ -188,16 +188,16 @@
                 </div>
             </div>
             <div id="tab-extra" class="hidden text-sm text-slate-600 space-y-2">
-                <p>• <strong>Sửa lỗi từ IN HOA không dấu &amp; <code>GI / TUYỆT / QUE / QUEN</code> (v4.31):</strong> Trong <code>shouldIgnoreCQN()</code>, chỉ bỏ qua các từ viết tắt kỹ thuật quen thuộc (<code>GUI, XML, API...</code>) để các từ tiếng Việt IN HOA không dấu (<code>QUA, CHIM, CAO, CHO, CUI, XOONG, GI, QUE, QUEN</code>) được dịch xuôi bình thường thay vì bị bỏ qua rồi dịch ngược sai. Khóa cứng <code>gi ↔ j</code>, <code>que ↔ kwee/kuee</code>, <code>quen ↔ kween/kueen</code> và viết hoa cả ký tự coda <code>D</code> khi <code>TUYỆT → TWIED</code>.</p>
+                <p>• <strong>Sửa lỗi từ IN HOA không dấu &amp; <code>GI / TUYỆT / QUE / QUEN</code> (v4.32):</strong> Trong <code>shouldIgnoreCQN()</code>, chỉ bỏ qua các từ viết tắt kỹ thuật quen thuộc (<code>GUI, XML, API...</code>) để các từ tiếng Việt IN HOA không dấu (<code>QUA, CHIM, CAO, CHO, CUI, XOONG, GI, QUE, QUEN</code>) được dịch xuôi bình thường thay vì bị bỏ qua rồi dịch ngược sai. Khóa cứng <code>gi ↔ j</code>, <code>que ↔ kwee/kuee</code>, <code>quen ↔ kween/kueen</code> và viết hoa cả ký tự coda <code>D</code> khi <code>TUYỆT → TWIED</code>.</p>
                 <p>• <strong>Ưu tiên <code>qu-</code> khi dịch ngược (v4.4):</strong> Thống nhất chuyển <code>ku-</code> về <code>qu-</code> (<code>quý</code>, <code>que</code>, <code>quê</code>, <code>quen</code>, <code>quên</code>, <code>quản</code>, <code>ắc quy</code>); chỉ giữ <code>cu-</code> cho các trường hợp <code>cua</code> và <code>cuô + âm cuối</code> (<code>kuoc → cuốc</code>, <code>kuois → cuối</code>, <code>kuona → cuốn</code>) hoặc ngoại lệ <code>quốc ↔ kwec</code>.</p>
-                <p>• <strong>Khóa cứng <code>gì/gí/gỉ/gĩ/gị</code> &amp; sửa bộ lọc <code>ee[rt]</code> (v4.31):</strong> CQN → VGT khóa <code>gì/gí/gỉ/gĩ/gị → jih/jis/jir/jix/jiv</code>; VGT → CQN khóa <code>ji/jih/jis/jir/jix/jiv → gì/gí/gỉ/gĩ/gị</code>. Gỡ regex <code>ee[rt]</code> khỏi <code>shouldIgnoreVGT</code> để các từ VGT có vần <code>ee</code> + thanh (như <code>seet → sét</code> trong <code>gỉ sét</code>) không bị nhận nhầm là tiếng Anh.</p>
+                <p>• <strong>Khóa cứng <code>gì/gí/gỉ/gĩ/gị</code> &amp; sửa bộ lọc <code>ee[rt]</code> (v4.32):</strong> CQN → VGT khóa <code>gì/gí/gỉ/gĩ/gị → jih/jis/jir/jix/jiv</code>; VGT → CQN khóa <code>ji/jih/jis/jir/jix/jiv → gì/gí/gỉ/gĩ/gị</code>. Gỡ regex <code>ee[rt]</code> khỏi <code>shouldIgnoreVGT</code> để các từ VGT có vần <code>ee</code> + thanh (như <code>seet → sét</code> trong <code>gỉ sét</code>) không bị nhận nhầm là tiếng Anh.</p>
                 <p>• <strong>Khóa cứng nhóm âm khó &amp; cụm mẫu:</strong> Áp dụng trước bộ phân tách âm tiết cho <code>twied → tuyệt</code>, <code>twis → túy</code>, <code>yiing → nhưng</code>, <code>qeer → thẻ</code>, <code>twih → tùy</code>, <code>qeet → thét</code>, <code>twiet → tuyết</code>, <code>reai → rơi</code>, <code>qanga → tháng</code>, <code>waih → ngày</code>, <code>kuani → quản</code>, <code>aec → ắc</code>, <code>koung naeng → công năng</code>, <code>kwec → quốc</code>.</p>
-                <p>• <strong>Tách bạch vần <code>oay/uay ↔ uaei</code> &amp; <code>uây ↔ ueii</code> (v4.31):</strong> Áp dụng đồng nhất quy tắc <code>ay → aei</code> và <code>ây → eii</code> khi đi sau bán nguyên âm <code>o/u</code> (<code>loay hoay ↔ luaei huaei</code>, <code>xoay ↔ chuaei</code>) để khi dịch ngược trả về đúng <code>oay/uây</code>, không còn bị lệch thành <code>oai</code>.</p>
-                <p>• <strong>Tách bạch vần <code>ay ↔ aei</code>, <code>ây ↔ eii</code> và <code>ê ↔ ei</code> (v4.31):</strong> Khi dịch xuôi CQN → VGT, vần <code>ay</code> → <code>aei</code> và <code>ây</code> → <code>eii</code> (<code>tây → teii</code>, <code>mây → meii</code>, <code>cây → keii</code>, <code>dây → zeii</code>, <code>đây → deii</code>, <code>đẩy → deiir</code>), giữ nguyên <code>ê → ei</code> (<code>đê → dei</code>, <code>quê → kuei</code>). Dịch ngược phân biệt chính xác 100% không còn va chạm hay cần cảnh báo mơ hồ cho vần <code>ây</code>.</p>
+                <p>• <strong>Tách bạch vần <code>oay/uay ↔ uaei</code> &amp; <code>uây ↔ ueii</code> (v4.32):</strong> Áp dụng đồng nhất quy tắc <code>ay → aei</code> và <code>ây → eii</code> khi đi sau bán nguyên âm <code>o/u</code> (<code>loay hoay ↔ luaei huaei</code>, <code>xoay ↔ chuaei</code>) để khi dịch ngược trả về đúng <code>oay/uây</code>, không còn bị lệch thành <code>oai</code>.</p>
+                <p>• <strong>Tách bạch vần <code>ay ↔ aei</code>, <code>ây ↔ eii</code> và <code>ê ↔ ei</code> (v4.32):</strong> Khi dịch xuôi CQN → VGT, vần <code>ay</code> → <code>aei</code> và <code>ây</code> → <code>eii</code> (<code>tây → teii</code>, <code>mây → meii</code>, <code>cây → keii</code>, <code>dây → zeii</code>, <code>đây → deii</code>, <code>đẩy → deiir</code>), giữ nguyên <code>ê → ei</code> (<code>đê → dei</code>, <code>quê → kuei</code>). Dịch ngược phân biệt chính xác 100% không còn va chạm hay cần cảnh báo mơ hồ cho vần <code>ây</code>.</p>
                 <p>• <strong>Đặt dấu nguyên âm đôi <code>ui</code>:</strong> Với <code>cúi</code>, <code>túi</code>, dấu sắc đặt đúng ở <code>u</code> (tránh lệch thành <code>cuí</code>).</p>
-                <p>• <strong>Tách <code>qu + i/y/yê ↔ kw-</code> và <code>c + ui ↔ kui</code> (v4.31):</strong> Chiều xuôi chuyển <code>quy/quý/quỷ/quỹ/quyết/quyệt</code> thành <code>kwi/kwis/kwir/kwix/kwiet/kwied</code>; <code>cui/cúi/cụi</code> giữ là <code>kui/kuis/kuiv</code> và dịch ngược không bị đổi thành <code>qu-</code>.</p>
-                <p>• <strong>Tách <code>qu + a/ă/o ↔ kwa/kwae/kwo</code> (v4.31):</strong> Mở rộng <code>kw-</code> cho <code>qu</code> đi với <code>a, ă</code> để <code>qua/quả/quà/quá/quắt/quạu</code> chuyển thành <code>kwa/kwar/kwah/kwas/kwaet/kwauv</code>, không còn bị nhầm sang <code>kuo</code> của <code>cua/của</code>.</p>
-                <p>• <strong>Tách <code>qu + o ↔ kwo</code>, sửa <code>cuô + coda</code> &amp; vần <code>oong</code> (v4.31):</strong> <code>quọ ↔ kwov</code>; giữ nguyên <code>vowelPart = 'uo'</code> cho <code>kuog → cuộc</code>; cho phép vần <code>oong</code> (<code>xoong ↔ choong</code>) không bị bỏ qua như từ ngoại lai.</p>
+                <p>• <strong>Tách <code>qu + i/y/yê ↔ kw-</code> và <code>c + ui ↔ kui</code> (v4.32):</strong> Chiều xuôi chuyển <code>quy/quý/quỷ/quỹ/quyết/quyệt</code> thành <code>kwi/kwis/kwir/kwix/kwiet/kwied</code>; <code>cui/cúi/cụi</code> giữ là <code>kui/kuis/kuiv</code> và dịch ngược không bị đổi thành <code>qu-</code>.</p>
+                <p>• <strong>Tách <code>qu + a/ă/o ↔ kwa/kwae/kwo</code> (v4.32):</strong> Mở rộng <code>kw-</code> cho <code>qu</code> đi với <code>a, ă</code> để <code>qua/quả/quà/quá/quắt/quạu</code> chuyển thành <code>kwa/kwar/kwah/kwas/kwaet/kwauv</code>, không còn bị nhầm sang <code>kuo</code> của <code>cua/của</code>.</p>
+                <p>• <strong>Tách <code>qu + o ↔ kwo</code>, sửa <code>cuô + coda</code> &amp; vần <code>oong</code> (v4.32):</strong> <code>quọ ↔ kwov</code>; giữ nguyên <code>vowelPart = 'uo'</code> cho <code>kuog → cuộc</code>; cho phép vần <code>oong</code> (<code>xoong ↔ choong</code>) không bị bỏ qua như từ ngoại lai.</p>
                 <p>• <strong>Chuyển đổi <code>i/iê → y/yê</code> &amp; quy tắc phụ âm cuối (v4.6):</strong> Khi không có phụ âm đầu, nếu theo sau <code>i</code> có phụ âm cuối (<code>it → ít</code>, <code>in → in</code>) thì ưu tiên <code>i</code>; âm tiết mở/<code>iê</code> thì <code>is → ý</code>, <code>ien → yên</code>, <code>ieu → yêu</code>.</p>
             </div>
         </section>
@@ -480,7 +480,7 @@
             }
 
             let vgtOnset = onset ? INITIAL_CQN_TO_VGT[onset] : '';
-            // v4.31: tách 'qu' + 'i/y/yê/iê/o' thành 'kw-' để 'quy/quý/quyết/quyệt/quọ' -> 'kwi/kwis/kwiet/kwied/kwov'
+            // v4.32: tách 'qu' + 'i/y/yê/iê/o' thành 'kw-' để 'quy/quý/quyết/quyệt/quọ' -> 'kwi/kwis/kwiet/kwied/kwov'
             // và không bao giờ đụng độ với 'c' + 'ui' ('kui/kuis/kuiv') hay 'c' + 'uô/ua' ('kuo')
             if (onset === 'qu' && /^(i|y|yê|iê|o|a|ă)/.test(rest)) {
                 vgtOnset = 'kw';
@@ -566,8 +566,8 @@
                 return { text: res, body: res, toneChar: '', ignored: false, locked: true, ambiguous: false };
             }
 
-            // Khóa cứng nhóm âm khó & từ mẫu trước mọi bộ lọc
-            if (VGT_LOCKED_MAP[lower]) {
+            // Khóa cứng nhóm âm khó & từ mẫu trước mọi bộ lọc (bỏ qua nếu có tiền tố ~ cho uy/uyê)
+            if (!hasTildePrefix && VGT_LOCKED_MAP[lower]) {
                 const res = applyCase(VGT_LOCKED_MAP[lower], isCap, isAllCaps);
                 return { text: res, body: res, toneChar: '', ignored: false, locked: true, ambiguous: AMBIGUOUS_VGT_WORDS.has(lower) };
             }
@@ -577,8 +577,10 @@
             }
 
             let onset = '', rest = lower;
-            for (const o of VGT_ONSETS) {
-                if (lower.startsWith(o)) { onset = o; rest = lower.slice(o.length); break; }
+            if (!hasTildePrefix) {
+                for (const o of VGT_ONSETS) {
+                    if (lower.startsWith(o)) { onset = o; rest = lower.slice(o.length); break; }
+                }
             }
             if (!rest || !/[aeiou]/.test(rest)) {
                 return { text: rawWord, body: rawWord, toneChar: '', ignored: true, locked: false, ambiguous: false };
@@ -669,8 +671,10 @@
                 if (cqnOnset === 'ng' && (startsWithEEI || /^iê/.test(cqnVowel))) cqnOnset = 'ngh';
                 if (cqnOnset === 'c' && startsWithEEI) cqnOnset = 'k';
             }
-            if (hasTildePrefix && onset === '' && cqnVowel.startsWith('u')) {
-                cqnVowel = 'uy' + cqnVowel.slice(1);
+            if (hasTildePrefix && onset === '') {
+                if (cqnVowel === 'wi') cqnVowel = 'uy';
+                else if (cqnVowel.startsWith('wie')) cqnVowel = 'uyê' + cqnVowel.slice(3);
+                else if (cqnVowel.startsWith('w')) cqnVowel = 'uy' + cqnVowel.slice(1);
             }
 
             cqnVowel = applyToneToCQN(cqnVowel, tone);
@@ -898,7 +902,7 @@
                 '=== MẪU v3.0 (XAML / Compose / SwiftUI & Từ giữ nguyên) ===',
                 'XAML (WPF / .NET MAUI), Jetpack Compose (Android / Kotlin Multiplatform), và SwiftUI (Apple) đều hướng tới UI khai báo. Điểm yếu: Nếu không kỷ luật tách state/holder, logic UI dễ rò vào hàm @Composable hoặc View. Điểm mạnh: Ít boilerplate hơn cho UI động, type-safe ngay từ lúc gõ, refactor/tìm kiếm/chia component tự nhiên như code thường (Data, node, source, else, reactive).',
                 '',
-                '=== MẪU v4.0 - v4.31 (Các ca đặc biệt cần kiểm thử) ===',
+                '=== MẪU v4.0 - v4.32 (Các ca đặc biệt cần kiểm thử) ===',
                 'ngoài, ngoại, tuyệt đối, đê / đây, đẩy bật Menu nhanh, túy, xung đột vần, nhưng, thẻ, công năng tuyệt vời.',
                 'phương pháp, phường, tương đối, tượng.',
                 'tùy tiện, thẻ tre, tiếng thét, tuyết rơi, tháng ngày, cuốc, quốc, cuối, cuốn mây trời đi.',
